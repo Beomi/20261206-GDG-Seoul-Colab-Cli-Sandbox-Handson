@@ -1,0 +1,474 @@
+---
+marp: true
+theme: default
+paginate: true
+size: 16:9
+header: "GDG Seoul 2026 Hands-on | Google Colab CLI Agent Sandbox"
+footer: "모든 파일 읽고 쓰는 Agent에게 안전한 Google Colab 집 지어주기"
+style: |
+  section {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    padding: 44px 56px;
+    color: #202124;
+    background-color: #ffffff;
+  }
+  h1 {
+    color: #1a73e8;
+    font-size: 1.75em;
+    margin-bottom: 0.35em;
+  }
+  h2 {
+    color: #174ea6;
+    font-size: 1.25em;
+  }
+  code {
+    background: #f1f3f4;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    font-size: 0.88em;
+  }
+  pre {
+    background: #f8f9fa;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+  table {
+    width: 100%;
+    font-size: 0.86em;
+  }
+  th {
+    background: #e8f0fe;
+    color: #174ea6;
+  }
+  .cols {
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .col {
+    flex: 1;
+    background: #f8f9fa;
+    border: 1px solid #dadce0;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .card-blue {
+    border-left: 6px solid #1a73e8;
+    background: #e8f0fe;
+    padding: 14px 18px;
+    border-radius: 8px;
+  }
+  .card-green {
+    border-left: 6px solid #34a853;
+    background: #e6f4ea;
+    padding: 14px 18px;
+    border-radius: 8px;
+  }
+  .card-red {
+    border-left: 6px solid #ea4335;
+    background: #fce8e6;
+    padding: 14px 18px;
+    border-radius: 8px;
+  }
+  .card-yellow {
+    border-left: 6px solid #fbbc04;
+    background: #fef7e0;
+    padding: 14px 18px;
+    border-radius: 8px;
+  }
+  .lead-cover h1 {
+    font-size: 2.15em;
+    line-height: 1.25;
+  }
+---
+
+<!-- _class: lead-cover -->
+<!-- _paginate: false -->
+
+# 모든 파일 읽고 쓰는 Agent에게
+# 안전한 Google Colab 집 지어주기
+
+### GDG Seoul 2026-12-06 Hands-on Lab
+
+- **준비물**: 무료 Google 계정, macOS / Linux (또는 Windows WSL2), Python 3.11+
+- **목표**: 로컬 PC 손상 걱정 없이 Agent가 마음껏 읽고 쓰며, 실수해도 복구되는 클라우드 작업실 구축
+
+<!--
+오프닝 멘트: 오늘은 AI Agent에게 마음 놓고 파일 읽기/쓰기 권한을 주는 현실적인 방법, 무료 Google Colab과 Google Drive를 결합한 Agent 전용 집 짓기를 75분 동안 함께 실습합니다.
+-->
+
+---
+
+# 자는 사이에 Agent가 `rm -rf /`을 치면 어떡하지?
+
+최근 AI Agent에게 모든 파일 읽고 쓰기 권한을 주면서 작업을 맡기는 경우가 많습니다.
+
+<div class="cols">
+<div class="col">
+
+### 😱 불안감
+- 밤새 작업 돌려놓고 자는데
+  시스템 파일이나 내 소중한 프로젝트를 날리면?
+- 경로 오타 한 번으로 복구 불가능한 사고가 나면?
+
+</div>
+<div class="col">
+
+### 😫 승인 피로감
+- Agent 하네스의 로컬 샌드박스를 켜면
+  읽기·쓰기마다 권한 허용 팝업
+- 임시 폴더(`/tmp`) 접근까지 일일이 승인해야 하는 피로
+
+</div>
+</div>
+
+<!--
+청중 공감: 자율성을 주자니 무섭고, 샌드박스 승인을 켜자니 자는 동안 멈춰 버리는 딜레마를 짚습니다.
+-->
+
+---
+
+# 로컬 샌드박스의 딜레마
+
+| 방식 | 안전성 | 자율성 (무인 실행) | 피로도 |
+| --- | --- | --- | --- |
+| 로컬 전체 권한 (`yolo`) | ❌ 사고 시 복구 난감 | ✅ 막힘없이 실행 | ⚠️ 심리적 불안 |
+| 로컬 샌드박스 + 매번 승인 | ✅ 매 단계 통제 | ❌ 사람 없으면 정지 | ❌ 승인 지옥 |
+| Docker 로컬 볼륨 마운트 | △ 마운트 폴더는 위험 | ✅ 비교적 자유로움 | ⚠️ 환경 세팅·디스크 부담 |
+
+<br>
+
+> **질문**: 내 컴퓨터의 파일을 지킬 수 있고, 지워져도 자동 백업에서 되살릴 수 있는 공간은 없을까요?
+
+---
+
+# 발상의 전환: 내 PC 대신 Google Colab + Drive에 집 지어주기
+
+<div class="card-blue">
+
+**내 컴퓨터가 아니라, 백업 기능이 기본적으로 활성화되어 있는 Google Drive와 작업을 안전하게 돌릴 수 있는 Google Colab VM 환경에서 Agent를 실행하면 어떨까요?**
+
+</div>
+
+<br>
+
+- **Google Colab VM**: 내 노트북과 물리적으로 분리된 클라우드 Linux VM → 망가져도 `colab stop` 후 10초 만에 새 VM 생성
+- **Google Drive**: **휴지통(30일 복구)** + **버전 관리(이전 리비전 복원)** 기본 탑재 → 실수로 지우거나 덮어써도 복원 가능
+
+<!--
+핵심 아이디어 소개: 백업과 격리를 직접 구축하는 대신 이미 무료로 제공되는 Google 생태계 도구를 조합합니다.
+-->
+
+---
+
+# 무료 Google 계정으로도 100% 가능합니다!
+
+기존의 고사양 TPU / 프로 플랜 예제 대신, **누구나 바로 따라 할 수 있는 무료 구성**으로 설계했습니다.
+
+| 항목 | 무료 계정 지원 범위 | 이번 핸즈온 사용 방식 |
+| --- | --- | --- |
+| `colab new -s agent-house` | ✅ 표준 CPU 런타임 무료 | 기본 작업 환경으로 사용 |
+| `--gpu T4` | △ 가용량에 따라 무료 사용 가능 | 확장 아이디어에서 소개 |
+| `--high-mem` / TPU / A100 | ❌ Pro / Pro+ 필요 | **사용하지 않음** |
+| Google Drive | ✅ 기본 15GB 무료 | 전용 폴더 `colab-agent-house` |
+
+<!--
+Pro나 TPU가 없어도 오늘 모든 단계(1~4)를 100% 완주할 수 있음을 명확히 안내합니다.
+-->
+
+---
+
+# 전체 아키텍처 한눈에 보기
+
+```text
++-------------------------------------------------------------------+
+| 내 컴퓨터 (macOS / Linux / WSL2)                                  |
+|  [범용 터미널 Agent]  또는  [직접 만든 Mini Python Agent]          |
+|           |                                                       |
+|           +-----> colab CLI (HTTPS / WebSocket)                   |
++-------------------------------------------------------------------+
+                    |
+                    v
++-------------------------------------------------------------------+
+| Google Colab VM (무료 CPU 런타임 · 내 로컬 디스크와 완전 격리)        |
+|  - /content/sandbox                   (임시 스크래치 영역)          |
+|  - /content/drive/MyDrive/            (Google Drive 마운트)       |
+|      └── colab-agent-house/           (Agent 전용 영구 작업실)     |
++-------------------------------------------------------------------+
+                    | 자동 동기화
+                    v
+         Google Drive 휴지통(30일) & 버전 관리
+```
+
+---
+
+# 핵심 설계 원칙: Human Bootstraps, Agent Operates
+
+`google-colab-cli`의 세션 생성과 Drive 마운트는 브라우저 OAuth 승인이 필요한 **사람의 영역**입니다.
+
+<div class="cols">
+<div class="col">
+
+### 1. 사람 (Human Bootstraps)
+- `colab new -s agent-house` (1회)
+- `colab drivemount -s agent-house` (1회)
+- 브라우저 로그인 & Drive 권한 승인
+
+</div>
+<div class="col">
+
+### 2. 에이전트 (Agent Operates)
+- `colab exec -s agent-house` 로 코드·명령 실행
+- `colab ls / upload / download` 로 파일 제어
+- **대화형 명령(`drivemount`, `auth`, `repl`) 호출 금지**
+
+</div>
+</div>
+
+<!--
+에이전트가 colab drivemount를 직접 호출하다가 TTY 입력 대기로 멈추는 실수를 방지하기 위한 가장 중요한 설계 원칙입니다.
+-->
+
+---
+
+# 오늘의 75분 핸즈온 로드맵
+
+| 시간 | 단계 | 핵심 내용 |
+| --- | --- | --- |
+| 00–10분 | 오프닝 | 문제 공감 & 아키텍처 이해 |
+| 10–25분 | **Step 1** | `google-colab-cli` 설치, 무료 세션 생성, Drive 마운트 & 트러블슈팅 |
+| 25–40분 | **Step 2** | 범용 터미널 Agent에 `SKILL.md` 입히고 실전 작업 시키기 |
+| 40–55분 | **Step 3** | 안전성 & 복구 체감: VM 리셋 + Drive 휴지통/버전 관리 복원 |
+| 55–70분 | **Step 4** | 경로 가드레일이 내장된 미니 Python Agent 만들기 |
+| 70–75분 | 마무리 | 보안 경계 3원칙 정리 & Q&A |
+
+---
+
+# Step 1: `google-colab-cli` 설치 & 첫 무료 세션
+
+```bash
+# 1. 환경 점검 (macOS / Linux / WSL2)
+bash scripts/check_env.sh
+
+# 2. 설치 (uv 권장)
+uv tool install google-colab-cli
+
+# 3. 무료 CPU 세션 생성 (가속기/high-mem 플래그 생략)
+colab new -s agent-house
+```
+
+- 처음 실행 시 터미널에 Google OAuth 링크가 출력됩니다.
+- 브라우저로 승인 후 나온 일회용 코드를 터미널에 붙여넣으면 `Session READY`!
+- **팁**: `-s agent-house`처럼 세션 이름을 명시해야 Agent가 헷갈리지 않습니다.
+
+<!--
+Step 1 진행: 참가자들이 uv tool install과 colab new -s agent-house를 따라 치며 OAuth copy-paste 흐름을 통과하도록 돕습니다.
+-->
+
+---
+
+# Step 1: Google Drive 마운트 & 실전 트러블슈팅
+
+```bash
+# 1. Drive 마운트 요청 (브라우저에서 동일 Google 계정 승인 후 Enter)
+colab drivemount -s agent-house
+
+# 2. 마운트 검증 + 전용 작업실(/content/drive/MyDrive/colab-agent-house) 준비
+colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py
+```
+
+<div class="card-yellow">
+
+**2026-11-24 실전 검증 트러블슈팅**
+1. **`ValueError: mount failed`인데 CLI 종료 코드가 0인 경우**: 인증 정보는 이미 VM에 전달됐을 수 있습니다. `scripts/mount_drive_retry.py`로 같은 런타임에서 `drive.mount(..., timeout_ms=30000)`을 재시도하면 해결됩니다.
+2. **OS 키링이 없어 매번 인증을 묻는 경우**: 키체인 허용 또는 `--auth=adc`(`gcloud auth application-default login` 4개 스코프)를 사용하세요.
+3. **`401/403` 오류 디버깅**: `colab whoami`로 현재 계정·스코프를 즉시 확인하세요.
+
+</div>
+
+<!--
+2026-11-24 실제 실험에서 겪었던 drivemount 실패 후 Python 재시도 해결법과 키링 부재 문제를 공유합니다.
+-->
+
+---
+
+# Step 2: 범용 터미널 Agent에 `SKILL.md` 입히기
+
+`google-colab-cli` 내장 공식 스킬(`colab skill`) 위에 **안전 규칙(`skills/colab-agent-house/SKILL.md`)**을 얹습니다.
+
+```bash
+# Claude Code
+mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/
+
+# Codex CLI / AGENTS.md 기반 범용 Agent
+mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/
+
+# Gemini CLI
+mkdir -p .gemini/skills && cp -R skills/colab-agent-house .gemini/skills/
+```
+
+그다음 샘플 파일을 생성해 두고 Agent에게 자연어로 일을 시켜 봅니다:
+```bash
+colab exec -s agent-house -f scripts/setup_sandbox_files.py
+```
+
+---
+
+# Step 2: `colab-agent-house` 집 규칙 4가지
+
+1. **사람이 먼저 연다**: `colab drivemount`, `colab auth`, `colab repl`, 단독 `colab ssh` 실행 금지
+2. **내 PC 무접촉**: 로컬 파일 생성·수정 금지 (`colab download` 요청 시에만 결과물 수신)
+3. **전용 폴더 한정**: `/content/sandbox`와 `/content/drive/MyDrive/colab-agent-house` 안에서만 작업
+4. **동기화 & 감사 로그**: Drive 쓰기 후 `os.sync()` 호출, 완료 후 `colab log -s agent-house -o session_audit.md`
+
+```text
+실습 프롬프트 예시:
+"colab-agent-house 스킬을 써서 /content/drive/MyDrive/colab-agent-house/data/expenses.csv 를
+분석하고, 카테고리별 합계 표를 report.md 아래에 추가해줘. 로컬 파일은 건드리지 마."
+```
+
+---
+
+# Step 3: 안전성 체감 시연 — 일부러 사고를 내보자!
+
+"백업이 된다"는 말만 듣지 말고, **직접 지우고 덮어쓴 뒤 3단계로 되살려 봅니다.**
+
+1. **Lab A (VM 격리)**: `/content/sandbox` 전체 삭제 → 내 PC 확인 + 10초 만에 VM 초기화
+2. **Lab B (Drive 휴지통)**: `/content/drive/MyDrive/colab-agent-house/drafts` 삭제 → 휴지통에서 30일 내 원클릭 복원
+3. **Lab C (Drive 버전 관리)**: `report.md` 잘못 덮어쓰기 → 버전 관리에서 이전 리비전 복원
+
+<!--
+Step 3에서는 참가자들이 실제로 데이터를 지워보고 복원되는 경험을 하면서 심리적 안정감을 얻게 합니다.
+-->
+
+---
+
+# Step 3-①: VM 격리 & 10초 리셋
+
+```bash
+# Colab VM 내부의 /content/sandbox 통째로 삭제
+colab exec -s agent-house <<'PY'
+import os, shutil
+shutil.rmtree("/content/sandbox", ignore_errors=True)
+print("/content/sandbox exists?", os.path.exists("/content/sandbox"))
+PY
+```
+
+- **내 노트북(로컬 PC)**: 피해 **0%** (단 1바이트도 변하지 않음)
+- **Google Drive 작업실**: 피해 **0%**
+- **OS 환경까지 망가졌다면?**
+  ```bash
+  colab stop -s agent-house && colab new -s agent-house
+  ```
+  10초 만에 깨끗한 새 Linux VM이 열립니다!
+
+---
+
+# Step 3-② & ③: Drive 휴지통 30일 복구 & 버전 관리 복원
+
+<div class="cols">
+<div class="col">
+
+### 🗑️ 휴지통 복구 (삭제 사고)
+1. `drafts/` 폴더 삭제 (`shutil.rmtree` + `os.sync()`)
+2. `drive.google.com/drive/trash` 열기
+3. `drafts` 우클릭 → **복원(Restore)**
+4. `colab exec`로 파일 복귀 즉시 확인!
+
+</div>
+<div class="col">
+
+### 🕒 버전 관리 복원 (덮어쓰기 사고)
+1. 15초 이상 간격 후 `report.md` 덮어쓰기 + `os.sync()`
+2. Drive 웹에서 `report.md` 우클릭 → **파일 정보 > 버전 관리**
+3. 이전 버전(v1) 확인 및 복원
+4. *참고*: 너무 빠른 연속 쓰기는 병합될 수 있어 코드·문서는 `git` 병행 권장!
+
+</div>
+</div>
+
+---
+
+# 잠깐! 솔직한 보안 경계 & 실전 운영 3원칙
+
+<div class="card-red">
+
+**중요한 한계**: Drive가 `/content/drive`에 마운트된 상태에서 제한 없는 Agent가 진짜 `rm -rf /`을 치면, 마운트된 `/content/drive` 아래까지 순회하며 개인 Drive 파일들을 휴지통으로 보낼 수 있습니다. (복구는 가능해도 대량 복원은 고통!)
+
+</div>
+
+<br>
+
+### 실전 안전 운영 3원칙
+1. **계정 분리**: 가능하면 **무료 Google 서브 계정**을 Agent 전용 계정으로 사용하세요.
+2. **프롬프트 + 코드 가드레일 병행**: `SKILL.md`(부탁) + Python Tool Wrapper(강제 차단).
+3. **비밀키 격리**: 프로덕션 API 키나 장기 OAuth 토큰을 VM 디스크에 평문 저장하지 마세요.
+
+<!--
+장점만 과장하지 않고 실제 파일시스템 마운트 구조상 생길 수 있는 리스크와 현실적인 방어선을 정직하게 공유합니다.
+-->
+
+---
+
+# Step 4: 직접 만드는 미니 Python Agent
+
+`mini-agent/`는 Gemini API 키 없이도 `--demo-script` 모드로 모든 도구와 가드레일을 실행할 수 있습니다.
+
+```bash
+# 1. 단위 테스트 (표준 라이브러리 unittest)
+python3 -m unittest discover -s mini-agent/tests -v
+
+# 2. 드라이런 데모 (로컬에서 가드레일 동작 확인)
+python3 mini-agent/agent.py --demo-script --dry-run
+
+# 3. 실제 무료 Colab 세션(agent-house)에 연결해 데모 실행
+python3 mini-agent/agent.py --demo-script --session agent-house
+```
+
+- Gemini API 키를 `.env`에 넣으면 `uv run python agent.py --session agent-house`로 자연어 대화형 Agent까지 바로 실행!
+
+---
+
+# Step 4: 프롬프트("부탁") vs 코드 가드레일("강제")
+
+`mini-agent/colab_tools.py`의 `validate_remote_path()`는 실행 전에 허용 경계를 코드로 검사합니다.
+
+```python
+normalized = posixpath.normpath(path)
+for root in normalized_roots:
+    if normalized == root or normalized.startswith(root + "/"):
+        matched_root = root
+        break
+if matched_root is None:
+    raise SandboxSecurityError(f"허용된 작업실 밖의 경로입니다: {normalized!r}")
+```
+
+- `/etc/passwd` → ❌ **차단 (`SandboxSecurityError`)**
+- `/content/sandbox/../etc/shadow` → ❌ **`normpath` 후 차단**
+- `/content/sandbox-evil/a.txt` → ❌ **접두사 우회 차단 (`root + "/"`)**
+- `/content/drive/MyDrive/secret.pdf` → ❌ **전용 폴더 외 개인 Drive 차단**
+
+---
+
+# 다음 단계 & 확장 아이디어
+
+무료 CPU + Drive 집이 익숙해졌다면 아래와 같이 확장해 보세요!
+
+- **GPU 한 스푼 추가**: `colab new -s gpu-lab --gpu T4` (무료/기본 한도 내 추론·임베딩 실습)
+- **일회성 배치 실행**: `colab run -s job analyze.py` (생성 → 실행 → 종료 원커맨드)
+- **노트북 감사 리포트**: `colab log -s agent-house -o report.ipynb`
+- **브라우저/IDE로 들여다보기**: `colab url -s agent-house --open` 또는 `colab ssh -s agent-house`
+
+---
+
+<!-- _class: lead-cover -->
+
+# 감사합니다! Q&A
+
+### 오늘 함께 만든 안전 공식
+**격리된 무료 Colab VM + 백업되는 Google Drive + 코드 경로 가드레일**
+
+- **레포지토리**: `README.md` 및 `docs/01~04` 단계별 가이드 참고
+- **공식 CLI 문서**: `https://github.com/googlecolab/google-colab-cli`
+- **마무리 잊지 마세요**: 실습이 끝나면 `colab stop -s agent-house`로 세션을 정리하세요!

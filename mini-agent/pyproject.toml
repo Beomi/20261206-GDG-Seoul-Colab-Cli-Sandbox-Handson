@@ -1,0 +1,12 @@
+[project]
+name = "colab-house-mini-agent"
+version = "0.1.0"
+description = "Mini Python Agent wrapping google-colab-cli with path guardrails and Gemini Function Calling"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1.0.0",
+    "python-dotenv>=1.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

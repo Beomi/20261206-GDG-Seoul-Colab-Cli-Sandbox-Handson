@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Environment & credentials
+.env
+.env.*
+!.env.example
+colab-config*.json
+
+# Logs & generated outputs
+execution_log.*
+session_audit.*
+*_output.ipynb
+*.ipynb_checkpoints/
+
+# Slides build artifacts
+slides/*.pdf
+slides/*.html
+slides/*.pptx
+
+# OS
+.DS_Store
