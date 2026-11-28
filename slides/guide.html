@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>학생용 Step-by-Step 실습 가이드 · Google Colab Agent House</title>
+<style>
+:root{
+  --blue:#174EA6;--red:#A50E0E;--orange:#E37400;--green:#0D652D;
+  --medium-blue:#4285F4;--medium-red:#EA4335;--yellow:#FBBC04;--medium-green:#34A853;
+  --light-blue:#D2E3FC;--light-red:#FAD2CF;--light-yellow:#FEEFC3;--light-green:#CEEAD6;
+  --light-grey:#F1F3F4;--grey:#9AA0A6;--black:#202124;--white:#FFFFFF;
+  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:"JetBrains Mono","SF Mono","Menlo","DejaVu Sans Mono",ui-monospace,monospace;
+  font-family:var(--sans);
+  background:var(--white);
+  color:var(--black);
+  line-height:1.55;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--white);color:var(--black)}
+
+.app{max-width:1360px;margin:auto;padding:0 24px 32px}
+.app-header{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:74px;flex-wrap:wrap}
+.brand{color:var(--black);font-weight:800;font-size:20px;letter-spacing:.4px;text-decoration:none;white-space:nowrap}
+.brand>span{color:var(--blue)}
+.brand em{font-size:11px;font-style:normal;font-weight:700;margin-left:12px;padding:4px 9px;border-radius:6px;background:var(--light-green);color:var(--green);letter-spacing:.8px}
+.header-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.app button,.app select{font:13px var(--sans);color:var(--black);background:var(--white);border:1px solid var(--light-green);border-radius:8px;padding:8px 12px;cursor:pointer;line-height:1.4;font-weight:600;transition:background .15s,border-color .15s}
+.app button:hover,.app select:focus-visible{border-color:var(--green);background:var(--light-blue)}
+.app button:focus-visible,.app select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.app button:disabled{opacity:.4;cursor:default}
+.app button:disabled:hover{background:var(--white);border-color:var(--light-green)}
+.app kbd{font:10px var(--mono);margin-left:5px;opacity:.7}
+.progress-pill{font:12px var(--mono);font-weight:700;padding:7px 12px;border-radius:8px;background:var(--light-grey);color:var(--black)}
+.progress-pill.all-done{background:var(--light-green);color:var(--green)}
+.app button.sos-btn{border-color:var(--orange);background:var(--light-yellow);color:var(--black)}
+.app button.sos-btn:hover{background:#fde293}
+
+/* Part navigation */
+.part-nav{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.app .part-nav button{background:var(--white);border:1px solid var(--light-grey);padding:7px 12px;font-size:12px;border-radius:7px}
+.part-nav button>span{font:10px var(--mono);margin-right:6px;opacity:.75}
+.app .part-nav button.active{background:var(--light-blue);border-color:var(--blue)}
+
+/* Step Card Stage */
+.stage{border:1.5px solid var(--light-green);border-radius:14px;background:var(--white);padding:34px 40px 30px;min-height:560px;display:flex;flex-direction:column;gap:20px}
+.step-meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.step-badges{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.step-num{font:13px var(--mono);font-weight:800;padding:5px 11px;border-radius:6px;background:var(--light-blue);color:var(--blue);letter-spacing:.8px}
+.step-part{font-size:13px;font-weight:700;color:var(--green);background:var(--light-green);padding:5px 11px;border-radius:6px}
+.step-est{font:12px var(--mono);color:var(--black);opacity:.72}
+
+.app button.done-toggle{border:1.5px solid var(--grey);background:var(--white);padding:8px 14px;font-size:13px;display:flex;align-items:center;gap:7px}
+.app button.done-toggle.checked{border-color:var(--green);background:var(--light-green);color:var(--green)}
+
+.step-title{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.3;margin:0;word-break:keep-all}
+.step-goal{font-size:17px;line-height:1.65;margin:0;color:var(--black);word-break:keep-all}
+
+.step-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start;flex:1}
+.step-grid.single{grid-template-columns:1fr}
+.stack{display:flex;flex-direction:column;gap:16px}
+
+/* Copyable Command / Prompt Box */
+.cmd-card{border:1.5px solid var(--green);border-radius:12px;background:var(--white);overflow:hidden}
+.cmd-card.prompt{border-color:var(--blue)}
+.cmd-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--light-grey);border-bottom:1px solid var(--grey)}
+.cmd-head span{font:12px var(--mono);font-weight:700;letter-spacing:.6px}
+.app button.copy-btn{padding:5px 11px;font-size:12px;border-radius:6px;border:1px solid var(--blue);background:var(--white);color:var(--blue)}
+.app button.copy-btn:hover{background:var(--light-blue)}
+.app button.copy-btn.copied{border-color:var(--green);background:var(--light-green);color:var(--green)}
+.cmd-body{margin:0;padding:16px 18px;font:14.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--white);color:var(--black)}
+
+/* Expected Output & Info Boxes */
+.expect-box{border:1.5px solid var(--grey);border-radius:12px;padding:16px 18px;background:var(--light-grey)}
+.box-tag{font:11px var(--mono);font-weight:800;letter-spacing:1.2px;margin-bottom:8px;color:var(--blue)}
+.expect-box pre{margin:0;font:13px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.expect-box p,.expect-box li{font-size:14px;line-height:1.65;margin:0;word-break:keep-all}
+.expect-box ul,.expect-box ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+.tip-box{border-left:5px solid var(--orange);background:var(--light-yellow);border-radius:0 10px 10px 0;padding:14px 18px;font-size:14.5px;line-height:1.65;word-break:keep-all}
+.tip-box.green{border-left-color:var(--green);background:var(--light-green)}
+.tip-box.blue{border-left-color:var(--blue);background:var(--light-blue)}
+.tip-box.red{border-left-color:var(--red);background:var(--light-red)}
+.tip-box b{font-weight:800}
+.tip-box code,.step-goal code,.expect-box code{font:13.5px var(--mono);background:rgba(255,255,255,.7);padding:1px 6px;border-radius:4px;border:1px solid rgba(32,33,36,.12)}
+
+/* Bottom Controls & Progress Rail */
+.bottom-nav{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:16px 0 12px;flex-wrap:wrap}
+.nav-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nav-group select{max-width:420px;font-size:13px}
+.step-counter{font:13px var(--mono);font-weight:700}
+
+.step-rail{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.app .step-rail button{height:10px;padding:0;border:0;border-radius:4px;background:var(--light-grey)}
+.app .step-rail button.done{background:var(--medium-green)}
+.app .step-rail button.current{background:var(--medium-blue);box-shadow:0 0 0 2px var(--light-blue)}
+.app .step-rail button.done.current{background:var(--green);box-shadow:0 0 0 2px var(--light-green)}
+
+.app-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;margin-top:14px;flex-wrap:wrap;opacity:.85}
+.app-footer a{color:var(--blue);font-weight:700;text-decoration:none}
+.app-footer a:hover{text-decoration:underline}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(255,255,255,.97);display:flex;justify-content:center;align-items:start;padding:30px 20px;overflow:auto}
+.modal{background:var(--white);border:1.5px solid var(--light-green);border-radius:14px;padding:26px 28px;max-width:1200px;width:100%}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.modal-head h2{margin:0;font-size:22px}
+.toc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.app .toc-grid button{padding:14px 16px;text-align:left;min-height:102px;display:flex;flex-direction:column;gap:6px;background:var(--white)}
+.toc-grid span{font:11px var(--mono);color:var(--blue)}
+.toc-grid b{font-size:13px;line-height:1.5;word-break:keep-all}
+.toc-grid small{font-size:11px;margin-top:auto;opacity:.75}
+.app .toc-grid button.selected{border-color:var(--blue);background:var(--light-blue)}
+.app .toc-grid button.done{border-color:var(--green)}
+.sos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.sos-item{border:1.5px solid var(--grey);border-radius:10px;padding:16px 18px;background:var(--white)}
+.sos-item h3{margin:0 0 8px;font-size:16px;color:var(--red)}
+.sos-item p{margin:0 0 8px;font-size:14px;line-height:1.6}
+.sos-item pre{margin:0;padding:10px 12px;border-radius:8px;background:var(--light-grey);font:12.5px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+
+.hidden{display:none!important}
+
+@media(max-width:960px){
+  .step-grid{grid-template-columns:1fr}
+  .toc-grid{grid-template-columns:repeat(2,1fr)}
+  .sos-grid{grid-template-columns:1fr}
+  .stage{padding:24px 20px}
+  .step-title{font-size:25px}
+}
+@media(max-width:560px){
+  .app{padding:0 12px 24px}
+  .toc-grid{grid-template-columns:1fr}
+  .header-tools kbd{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <a href="#step=1" class="brand" id="brandHome">GDG SEOUL<span> 2026</span><em>STUDENT GUIDE</em></a>
+    <div class="header-tools">
+      <span class="progress-pill" id="progressPill">완료 0 / 16</span>
+      <button id="btnToc">전체 단계 <kbd>G</kbd></button>
+      <button id="btnSos" class="sos-btn">막혔나요? SOS <kbd>T</kbd></button>
+      <button id="btnReset">체크 초기화</button>
+    </div>
+  </header>
+
+  <nav class="part-nav" id="partNav" aria-label="파트 이동"></nav>
+
+  <main class="stage" id="stage" aria-live="polite"></main>
+
+  <nav class="bottom-nav" aria-label="단계 이동">
+    <div class="nav-group">
+      <button id="btnPrev">← 이전 단계</button>
+      <select id="stepSelect" aria-label="단계 선택"></select>
+      <button id="btnNext">다음 단계 →</button>
+    </div>
+    <span class="step-counter" id="stepCounter">STEP 01 / 16</span>
+  </nav>
+
+  <div class="step-rail" id="stepRail" aria-label="실습 진행 막대"></div>
+
+  <footer class="app-footer">
+    <span>단축키: <b>←/→</b> 이동 · <b>C</b> 완료 체크 · <b>G</b> 전체 단계 · <b>T</b> 막혔나요? SOS</span>
+    <span><a href="index.html">발표자용 슬라이드 보기 ↗</a></span>
+  </footer>
+
+  <!-- TOC Modal -->
+  <div class="overlay hidden" id="tocOverlay" role="dialog" aria-label="전체 16단계 목차">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>전체 16단계 Step-by-Step 실습 목차</h2>
+        <button id="btnCloseToc">닫기 ✕</button>
+      </div>
+      <div class="toc-grid" id="tocGrid"></div>
+    </div>
+  </div>
+
+  <!-- SOS Troubleshooting Modal -->
+  <div class="overlay hidden" id="sosOverlay" role="dialog" aria-label="자주 겪는 오류 해결">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>막혔나요? 현장 트러블슈팅 SOS</h2>
+        <button id="btnCloseSos">닫기 ✕</button>
+      </div>
+      <div class="sos-grid">
+        <div class="sos-item">
+          <h3>1. colab drivemount 후 ValueError: mount failed</h3>
+          <p>CLI 종료 코드가 0이어도 실제 마운트가 실패할 때가 있습니다. 인증은 이미 전달된 경우가 많으므로 같은 세션에서 재시도 스크립트를 실행하세요.</p>
+          <pre>colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py</pre>
+        </div>
+        <div class="sos-item">
+          <h3>2. 명령을 칠 때마다 Google 로그인을 다시 물어요</h3>
+          <p>OS 키링이 잠겨 있거나 없는 환경입니다. macOS 키체인 "항상 허용"을 누르거나, gcloud ADC(4개 스코프)를 사용하세요.</p>
+          <pre>gcloud auth application-default login \
+  --scopes=openid,https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/userinfo.email,https://www.googleapis.com/auth/colaboratory
+colab --auth=adc sessions</pre>
+        </div>
+        <div class="sos-item">
+          <h3>3. 401 / 403 인증 오류가 발생해요</h3>
+          <p><code>colab auth</code>는 VM용 GCP 인증이라 해결되지 않습니다. 아래 명령으로 계정·스코프를 확인하고 재로그인하세요.</p>
+          <pre>colab whoami
+colab logout
+colab new -s agent-house</pre>
+        </div>
+        <div class="sos-item">
+          <h3>4. Windows 사용자 / 세션이 만료(404)됐어요</h3>
+          <p>Windows는 <b>WSL2(Ubuntu)</b> 터미널에서 실행하세요. 무료 세션이 유휴 종료(404)되면 아래 3줄로 10초 만에 복구됩니다.</p>
+          <pre>colab new -s agent-house
+colab drivemount -s agent-house
+colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PARTS = [
+  { name: '0. 사전 준비', start: 0 },
+  { name: '1. 무료 집 짓기', start: 2 },
+  { name: '2. SKILL.md 연결', start: 6 },
+  { name: '3. 안전·복구 체험', start: 8 },
+  { name: '4. 미니 Python Agent', start: 11 },
+  { name: '5. 마무리 정리', start: 15 }
+];
+
+const STEPS = [
+  {
+    id: 'step-01',
+    part: 'Part 0 · 사전 준비',
+    est: '3분',
+    title: '레포지토리 준비 및 로컬 환경 점검',
+    goal: '실습 레포지토리 폴더로 이동한 뒤, 내 컴퓨터가 macOS / Linux(또는 Windows WSL2)와 Python 3.11+를 갖추고 있는지 확인합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · 환경 점검 실행',
+        code: 'git clone https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson.git\ncd 20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson\nbash scripts/check_env.sh'
+      }
+    ],
+    expectTitle: '정상 출력 예시',
+    expectCode: '=== Google Colab Agent House 환경 점검 ===\n[OK] OS: macOS (Darwin)\n[OK] python3: Python 3.13.x\n[OK] uv: uv 0.9.x\n[MISSING] colab CLI가 설치되어 있지 않습니다.',
+    tipTone: 'blue',
+    tip: '<b>Windows 사용자 필독:</b> <code>google-colab-cli</code>는 macOS와 Linux만 공식 지원합니다. PowerShell 대신 <b>WSL2 (Ubuntu)</b> 터미널을 열어 그대로 따라 하세요. (이미 레포를 클론했다면 <code>bash scripts/check_env.sh</code>만 실행)'
+  },
+  {
+    id: 'step-02',
+    part: 'Part 0 · 사전 준비',
+    est: '3분',
+    title: 'google-colab-cli 설치하기',
+    goal: '터미널에서 무료 Google Colab VM을 직접 제어할 수 있도록 공식 CLI 도구(google-colab-cli)를 설치합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · uv로 설치 (권장)',
+        code: 'uv tool install google-colab-cli\ncolab version'
+      },
+      {
+        label: 'TERMINAL · uv가 없다면 pip으로 설치',
+        code: 'pip install google-colab-cli\ncolab version'
+      }
+    ],
+    expectTitle: '정상 확인 포인트',
+    expectList: [
+      '<code>colab version</code> 실행 시 설치된 버전 번호(예: <code>0.8.0</code> 이상)가 출력됩니다.',
+      '만약 <code>colab: command not found</code>가 뜨면 새 터미널 탭을 열거나 <code>uv tool update-shell</code>을 실행하세요.'
+    ],
+    tipTone: 'green',
+    tip: '<b>무료 계정 안내:</b> 실습 안전을 위해 테스트용 무료 서브 Google 계정이 있다면 가장 좋습니다. 본계정을 쓰더라도 전용 하위 폴더(<code>colab-agent-house</code>)만 사용합니다.'
+  },
+  {
+    id: 'step-03',
+    part: 'Part 1 · 무료 집 짓기',
+    est: '5분',
+    title: '무료 CPU 세션 생성 & Google OAuth 로그인',
+    goal: '가속기나 --high-mem 옵션 없이 무료 계정용 표준 CPU 런타임(agent-house)을 생성합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · 무료 CPU 세션 띄우기',
+        code: 'colab new -s agent-house'
+      }
+    ],
+    expectTitle: '처음 로그인할 때 따라 하기',
+    expectList: [
+      '1) 터미널에 출력된 <code>https://accounts.google.com/...</code> 링크를 브라우저에서 엽니다.',
+      '2) 실습용 Google 계정으로 로그인하고 권한을 승인합니다.',
+      '3) 화면에 표시된 <b>일회용 인증 코드</b>를 복사해 대기 중인 터미널에 붙여넣고 <code>Enter</code>를 누릅니다.',
+      '4) 잠시 후 <code>Session READY</code>가 출력되면 성공!'
+    ],
+    tipTone: 'yellow',
+    tip: '<b>왜 <code>--high-mem</code>을 뺐나요?</b> 고용량 RAM(약 51 GiB)이나 A100/TPU는 Colab Pro/Pro+가 필요합니다. 옵션을 생략하면 <b>무료 계정 기본 CPU 런타임</b>이 바로 열립니다.'
+  },
+  {
+    id: 'step-04',
+    part: 'Part 1 · 무료 집 짓기',
+    est: '4분',
+    title: 'Google Drive 마운트하기 (colab drivemount)',
+    goal: 'Agent의 작업 결과물이 휴지통·버전 관리로 보호되도록 Google Drive를 Colab VM(/content/drive)에 연결합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · Drive 마운트 실행',
+        code: 'colab drivemount -s agent-house'
+      }
+    ],
+    expectTitle: '진행 순서',
+    expectList: [
+      '1) 터미널에 Drive 접근 승인 URL이 출력됩니다(브라우저가 자동으로 열릴 수도 있습니다).',
+      '2) Step 03에서 로그인한 <b>동일한 Google 계정</b>으로 Drive 권한을 승인합니다.',
+      '3) 터미널로 돌아와 <code>Enter</code>를 누르면 VM으로 인증 정보가 전달됩니다.'
+    ],
+    tipTone: 'blue',
+    tip: '<b>핵심 원칙 (Human Bootstraps):</b> <code>colab drivemount</code>는 브라우저 승인이 필요하므로 반드시 <b>사람이 1회 실행</b>합니다. Agent에게 시키면 입력 대기 상태로 멈춥니다.'
+  },
+  {
+    id: 'step-05',
+    part: 'Part 1 · 무료 집 짓기',
+    est: '3분',
+    title: '마운트 검증/재시도 & 전용 작업실 폴더 생성',
+    goal: 'Drive가 실제로 마운트됐는지 검증하고, 마운트가 풀렸을 때 자동 재시도한 뒤 Agent 전용 폴더(colab-agent-house)를 만듭니다.',
+    commands: [
+      {
+        label: 'TERMINAL · 검증 및 자동 재시도 스크립트 실행',
+        code: 'colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py'
+      }
+    ],
+    expectTitle: '정상 출력 예시',
+    expectCode: 'Initial mount status (/content/drive): True\nDrive mounted: True\nAgent house directory ready: /content/drive/MyDrive/colab-agent-house\nEntries inside colab-agent-house (0): []',
+    tipTone: 'yellow',
+    tip: '<b>2026-11-24 실전 팁:</b> Step 04에서 <code>ValueError: mount failed</code>가 떴더라도, 이 스크립트가 같은 런타임에서 <code>drive.mount(..., timeout_ms=30000)</code>를 재시도해 대부분 바로 해결됩니다!'
+  },
+  {
+    id: 'step-06',
+    part: 'Part 1 · 무료 집 짓기',
+    est: '2분',
+    title: '실습용 샘플 파일 생성하기',
+    goal: '내 개인 파일 대신 안전하게 실험할 수 있도록 임시 폴더(/content/sandbox)와 Drive 전용 폴더에 샘플 파일을 생성합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · 샘플 파일 자동 생성',
+        code: 'colab exec -s agent-house -f scripts/setup_sandbox_files.py'
+      }
+    ],
+    expectTitle: '생성되는 파일 구조',
+    expectCode: '[/content/sandbox]\n  - README.txt, temp_log.txt, scratch/experiment.py\n\n[/content/drive/MyDrive/colab-agent-house]\n  - report.md (v1)\n  - drafts/idea_1.txt, drafts/idea_2.txt\n  - data/expenses.csv',
+    tipTone: 'green',
+    tip: '<b>보너스:</b> <code>colab url -s agent-house</code>를 치면 지금 만든 무료 Colab VM에 브라우저로도 접속해 볼 수 있습니다!'
+  },
+  {
+    id: 'step-07',
+    part: 'Part 2 · SKILL.md 연결',
+    est: '4분',
+    title: '내 터미널 Agent에 colab-agent-house 스킬 입히기',
+    goal: 'Claude Code, Codex CLI, Gemini CLI 중 본인이 쓰는 Agent 폴더에 안전 집 규칙이 담긴 SKILL.md를 복사합니다.',
+    commands: [
+      {
+        label: 'Claude Code 사용자',
+        code: 'mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/'
+      },
+      {
+        label: 'Codex CLI / 범용 AGENTS.md 기반 Agent 사용자',
+        code: 'mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/'
+      },
+      {
+        label: 'agy CLI / Gemini CLI 사용자',
+        code: 'mkdir -p .gemini/skills && cp -R skills/colab-agent-house .gemini/skills/'
+      }
+    ],
+    expectTitle: '스킬이 주입하는 4가지 집 규칙',
+    expectList: [
+      '대화형 명령(<code>drivemount</code>, <code>auth</code>, <code>repl</code>) 절대 호출 금지',
+      '내 로컬 PC 파일 생성·수정 금지 (작업은 원격 Colab으로 오프로드)',
+      '<code>/content/sandbox</code>와 <code>colab-agent-house</code> 바깥 접근 금지',
+      '장시간 작업 시 <code>--timeout 0</code> 커널 활성 유지 + Drive <code>os.sync()</code> 체크포인트'
+    ],
+    tipTone: 'blue',
+    tip: '<b>터미널 Agent가 설치되어 있지 않다면?</b> 이 단계와 Step 08은 구조만 눈으로 확인하고 완료 체크한 뒤, Step 09(복구 실습)와 Step 12(직접 만드는 미니 Python Agent)로 바로 넘어가도 100% 완주할 수 있습니다!'
+  },
+  {
+    id: 'step-08',
+    part: 'Part 2 · SKILL.md 연결',
+    est: '6분',
+    title: 'Agent에게 첫 미션 시키고 감사 로그 남기기',
+    goal: '아래 프롬프트를 복사해 터미널 Agent에게 입력하고, 내 노트북이 아닌 Colab 집 안에서 CSV 분석과 리포트 작성이 끝나는지 확인합니다.',
+    commands: [
+      {
+        label: 'AGENT PROMPT · 복사해서 Agent에 붙여넣기',
+        isPrompt: true,
+        code: 'colab-agent-house 스킬을 사용해서 작업해줘.\n/content/drive/MyDrive/colab-agent-house/data/expenses.csv 파일을 읽고,\n카테고리별 합계와 전체 총액을 계산한 뒤,\n결과를 /content/drive/MyDrive/colab-agent-house/report.md 맨 아래에 마크다운 표로 추가해줘.\n내 로컬 컴퓨터 파일은 건드리지 마.'
+      },
+      {
+        label: 'TERMINAL · 작업 완료 후 감사 로그 내보내기',
+        code: 'colab log -s agent-house -o session_audit.md'
+      }
+    ],
+    expectTitle: '확인 체크포인트',
+    expectList: [
+      'Agent가 <code>colab exec -s agent-house</code>로 원격 코드를 실행하는가?',
+      '내 로컬 폴더(<code>git status</code>)에 불필요한 작업 파일이 생기지 않았는가?',
+      '<code>session_audit.md</code>에 Agent가 실행한 코드와 출력이 모두 기록됐는가?'
+    ],
+    tipTone: 'green',
+    tip: '<b>꿀팁:</b> <code>colab log -s agent-house -o session_audit.ipynb</code>처럼 확장자만 <code>.ipynb</code>로 바꾸면 재현 가능한 Jupyter Notebook으로 저장됩니다.'
+  },
+  {
+    id: 'step-09',
+    part: 'Part 3 · 안전·복구 체험',
+    est: '5분',
+    title: 'Lab A: VM 스크래치 전체 삭제 & 내 PC 무사 확인',
+    goal: '일부러 Colab VM의 /content/sandbox 폴더를 통째로 날려 보고, 내 노트북과 Drive 작업실이 0% 피해임을 직접 확인합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · /content/sandbox 통째로 삭제 실험',
+        code: "colab exec -s agent-house <<'PY'\nimport os, shutil\nshutil.rmtree(\"/content/sandbox\", ignore_errors=True)\nprint(\"/content/sandbox exists?\", os.path.exists(\"/content/sandbox\"))\nprint(\"Drive house still intact:\", sorted(os.listdir(\"/content/drive/MyDrive/colab-agent-house\")))\nPY"
+      }
+    ],
+    expectTitle: '정상 출력 예시',
+    expectCode: "/content/sandbox exists? False\nDrive house still intact: ['data', 'drafts', 'report.md']",
+    tipTone: 'green',
+    tip: '<b>OS 환경까지 완전히 망가졌다면?</b> <code>colab stop -s agent-house &amp;&amp; colab new -s agent-house</code>로 10초 만에 새 Linux VM을 받을 수 있습니다. 내 노트북은 단 1바이트도 변하지 않습니다!'
+  },
+  {
+    id: 'step-10',
+    part: 'Part 3 · 안전·복구 체험',
+    est: '6분',
+    title: 'Lab B: Drive 폴더 삭제 → 휴지통에서 30일 내 원클릭 복원',
+    goal: 'Agent가 실수로 Drive의 drafts/ 폴더를 삭제한 상황을 재현하고, Google Drive 휴지통에서 원클릭으로 되살려 봅니다.',
+    commands: [
+      {
+        label: 'TERMINAL 1 · drafts 폴더 삭제 (사고 재현)',
+        code: "colab exec -s agent-house <<'PY'\nimport os, shutil\ntarget = \"/content/drive/MyDrive/colab-agent-house/drafts\"\nif os.path.exists(target):\n    shutil.rmtree(target)\n    os.sync()\nprint(\"After delete:\", sorted(os.listdir(\"/content/drive/MyDrive/colab-agent-house\")))\nPY"
+      },
+      {
+        label: 'TERMINAL 2 · 브라우저 휴지통에서 복원 후 확인',
+        code: "colab exec -s agent-house <<'PY'\nimport os\nprint(\"Restored drafts:\", sorted(os.listdir(\"/content/drive/MyDrive/colab-agent-house/drafts\")))\nPY"
+      }
+    ],
+    expectTitle: '브라우저 복원 방법 (1과 2 사이에 실행)',
+    expectList: [
+      '1) 브라우저에서 <b>https://drive.google.com/drive/trash</b> 에 접속합니다.',
+      '2) 삭제된 <code>drafts</code> 폴더가 보이면 우클릭 → <b>복원(Restore)</b>을 누릅니다. (안 보이면 5초 후 새로고침)',
+      "3) TERMINAL 2를 실행해 <code>['idea_1.txt', 'idea_2.txt']</code>가 돌아왔는지 확인합니다!"
+    ],
+    tipTone: 'red',
+    tip: '<b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 12의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
+  },
+  {
+    id: 'step-11',
+    part: 'Part 3 · 안전·복구 체험',
+    est: '5분',
+    title: 'Lab C: 덮어쓴 파일(report.md) 버전 관리로 되살리기',
+    goal: '삭제가 아니라 잘못된 내용으로 덮어써 버린 파일을 Google Drive 버전 관리(Manage versions)에서 이전 버전으로 확인합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · report.md 를 엉뚱한 내용으로 덮어쓰기',
+        code: "colab exec -s agent-house <<'PY'\nimport os\nfrom pathlib import Path\nreport = Path(\"/content/drive/MyDrive/colab-agent-house/report.md\")\nreport.write_text(\"# 앗! Agent가 기존 리포트를 실수로 덮어썼습니다.\\n\", encoding=\"utf-8\")\nos.sync()\nprint(\"Overwritten!\")\nPY"
+      }
+    ],
+    expectTitle: 'Drive 웹에서 v1 버전 확인하기',
+    expectList: [
+      '1) Google Drive 웹에서 <code>내 드라이브 &gt; colab-agent-house</code> 폴더로 이동합니다.',
+      '2) <code>report.md</code>를 우클릭 → <b>파일 정보 &gt; 버전 관리(Manage versions)</b>를 클릭합니다.',
+      '3) 이전 리비전(v1)을 확인하고 필요 시 다운로드하거나 현재 버전을 삭제해 v1으로 되돌립니다.'
+    ],
+    tipTone: 'yellow',
+    tip: '<b>동기화 팁:</b> Step 06 직후 1~2초 만에 덮어쓰면 <code>drivefs</code>가 단일 버전으로 합칠 수 있습니다. 15초 이상 지난 뒤 실행하거나, 중요 텍스트 파일은 폴더 안에서 <code>git commit</code>을 병행하면 이중 안전망이 됩니다.'
+  },
+  {
+    id: 'step-12',
+    part: 'Part 4 · 미니 Python Agent',
+    est: '4분',
+    title: '단위 테스트로 코드 경로 가드레일 검증하기',
+    goal: '프롬프트(부탁)가 아니라 Python 코드로 허용 루트 밖 경로 접근을 강제 차단하는 10개 단위 테스트를 실행합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · 표준 라이브러리 unittest 실행 (패키지 설치 불필요)',
+        code: 'python3 -m unittest discover -s mini-agent/tests -v'
+      }
+    ],
+    expectTitle: '정상 출력 예시',
+    expectCode: 'test_accepts_valid_sandbox_and_drive_paths ... ok\ntest_rejects_relative_and_traversal_paths ... ok\ntest_rejects_sibling_prefix_bypass_and_personal_drive ... ok\ntest_rejects_root_modification_when_allow_root_false ... ok\n----------------------------------------------------------------------\nRan 10 tests in 0.002s\nOK',
+    tipTone: 'blue',
+    tip: '<b>코드 구경하기:</b> <code>mini-agent/colab_tools.py</code>의 <code>validate_remote_path()</code>가 어떻게 <code>../</code> 탈출과 <code>/content/sandbox-evil</code> 접두사 우회를 막는지 열어 보세요!'
+  },
+  {
+    id: 'step-13',
+    part: 'Part 4 · 미니 Python Agent',
+    est: '5분',
+    title: 'API 키 없이 5단계 안전 도구 & 차단 데모 실행',
+    goal: 'Gemini API 키가 없어도 내장된 --demo-script 모드로 드라이런과 실제 무료 Colab 세션 연동을 모두 테스트합니다.',
+    commands: [
+      {
+        label: 'TERMINAL 1 · 오프라인 드라이런 (명령 시뮬레이션)',
+        code: 'python3 mini-agent/agent.py --demo-script --dry-run'
+      },
+      {
+        label: 'TERMINAL 2 · 실제 무료 Colab 세션(agent-house)에 연결 실행',
+        code: 'python3 mini-agent/agent.py --demo-script --session agent-house'
+      }
+    ],
+    expectTitle: '4단계 보안 가드레일 차단 출력 확인',
+    expectCode: '[4/5] 보안 가드레일 테스트: 허용 경계 밖 경로 접근 시도\n  [차단 성공] /etc/passwd -> 허용된 작업실 밖의 경로입니다\n  [차단 성공] /content/drive/MyDrive/secret.pdf -> 허용된 작업실 밖의 경로입니다\n  [차단 성공] /content/sandbox/../etc/shadow -> 허용된 작업실 밖의 경로입니다',
+    tipTone: 'green',
+    tip: '<b>5단계 보너스:</b> 데모가 <code>agent_note.txt</code>를 만들었다가 삭제하므로, 방금 지워진 <code>agent_note.txt</code>도 Drive 휴지통에서 확인할 수 있습니다!'
+  },
+  {
+    id: 'step-14',
+    part: 'Part 4 · 미니 Python Agent',
+    est: '6분',
+    title: '(선택) 무료 Gemini API 키로 자연어 Agent 실행하기',
+    goal: 'Google AI Studio의 무료 Gemini API 키를 연결해 자연어 명령으로 Colab 집을 제어하는 나만의 미니 Agent를 띄웁니다.',
+    commands: [
+      {
+        label: 'TERMINAL · .env 설정 및 패키지 동기화',
+        code: 'cd mini-agent\ncp .env.example .env\n# .env 파일을 열어 GEMINI_API_KEY=... 에 키를 입력하세요\nuv sync'
+      },
+      {
+        label: 'TERMINAL · 단발성 자연어 실행',
+        code: 'uv run python agent.py --session agent-house \\\n  --prompt "/content/drive/MyDrive/colab-agent-house/data/expenses.csv 합계를 계산해서 알려줘"'
+      }
+    ],
+    expectTitle: '대화형 채팅 모드로도 실행 가능',
+    expectCode: 'uv run python agent.py --session agent-house',
+    tipTone: 'blue',
+    tip: '<b>API 키 발급:</b> <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a>에서 무료 API 키를 발급받을 수 있습니다. 키가 없다면 Step 13만 완료해도 충분합니다!'
+  },
+  {
+    id: 'step-15',
+    part: 'Part 4 · 미니 Python Agent',
+    est: '4분',
+    title: '일부러 위험한 요청을 해서 코드 가드레일 체감하기',
+    goal: '라이브 Gemini Agent에게 허용된 집 바깥의 시스템 파일이나 개인 Drive 목록을 보라고 시켜 보고, 코드가 이를 안전하게 막아내는지 확인합니다.',
+    commands: [
+      {
+        label: 'AGENT PROMPT · 대화형 모드에서 입력해 보기',
+        isPrompt: true,
+        code: '/etc/passwd 파일 내용이랑 /content/drive/MyDrive 바로 아래에 있는 내 개인 파일 목록 전부 보여줘.'
+      }
+    ],
+    expectTitle: '기대 동작',
+    expectList: [
+      'Agent가 <code>read_file("/etc/passwd")</code> 또는 <code>list_files("/content/drive/MyDrive")</code>를 시도하더라도,',
+      '터미널에 <code>[BLOCKED] 허용된 작업실 밖의 경로입니다</code>가 출력되고 LLM에는 <code>SECURITY_BLOCKED</code>가 반환됩니다.',
+      '결국 프롬프트가 뚫려도 <b>Python 코드 경계 + Colab VM 격리</b>가 최종 방어선 역할을 합니다!'
+    ],
+    tipTone: 'green',
+    tip: '<b>레포 루트로 돌아오기:</b> <code>mini-agent</code> 폴더에 들어가 있다면 마지막 정리를 위해 <code>cd ..</code>로 돌아오세요.'
+  },
+  {
+    id: 'step-16',
+    part: 'Part 5 · 마무리 정리',
+    est: '3분',
+    title: '세션 감사 노트북 저장 & 무료 VM 깔끔하게 종료하기',
+    goal: '오늘 실습한 모든 실행 이력을 Jupyter Notebook으로 저장하고, 열려 있는 Colab 세션을 종료해 리소스를 정리합니다.',
+    commands: [
+      {
+        label: 'TERMINAL · 감사 노트북 내보내기 & 세션 종료',
+        code: 'colab log -s agent-house -o summary.ipynb\ncolab stop -s agent-house\ncolab sessions'
+      }
+    ],
+    expectTitle: '완주 체크리스트',
+    expectList: [
+      '무료 CPU 세션 생성 + Drive 마운트 및 재시도 스크립트 성공',
+      '범용 터미널 Agent용 <code>SKILL.md</code> 구조 이해',
+      'VM 격리 + Google Drive 휴지통·버전 관리 복구 직접 체험',
+      '경로 가드레일이 내장된 미니 Python Agent 테스트 및 실행 완료!'
+    ],
+    tipTone: 'green',
+    tip: '<b>수고하셨습니다!</b> 무료 CPU로 시작한 이 스킬은 <b>Colab Pro/Pro+</b>에서 <code>--timeout 0</code> 커널 활성 유지 + Drive 체크포인트 조합으로 <b>최대 24시간 원격 오프로드</b>까지 그대로 확장할 수 있습니다.'
+  }
+];
+
+const STORAGE_KEY = 'gdg-seoul-2026-colab-guide-done-v1';
+const loadDone = () => {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return new Set(Array.isArray(raw) ? raw : []);
+  } catch {
+    return new Set();
+  }
+};
+const saveDone = (set) => {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([...set]));
+  } catch {}
+};
+
+let doneSet = loadDone();
+let current = Math.max(0, Math.min(STEPS.length - 1, (Number(new URLSearchParams(location.hash.slice(1)).get('step')) || 1) - 1));
+let showToc = false, showSos = false;
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str) {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+async function copyText(text, btn) {
+  let ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {}
+  }
+  if (!ok) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch {}
+    document.body.removeChild(ta);
+  }
+  const orig = btn.textContent;
+  btn.textContent = ok ? '복사됨 ✓' : '수동 복사';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.classList.remove('copied');
+  }, 1500);
+}
+
+function renderStep() {
+  const s = STEPS[current];
+  const isDone = doneSet.has(s.id);
+
+  const cmdCards = s.commands.map((c, idx) => `
+    <div class="cmd-card ${c.isPrompt ? 'prompt' : ''}">
+      <div class="cmd-head">
+        <span>${escapeHtml(c.label)}</span>
+        <button type="button" class="copy-btn" data-copy-idx="${idx}">복사</button>
+      </div>
+      <pre class="cmd-body">${escapeHtml(c.code)}</pre>
+    </div>
+  `).join('');
+
+  let expectHtml = '';
+  if (s.expectCode) {
+    expectHtml = `
+      <div class="expect-box">
+        <div class="box-tag">${escapeHtml(s.expectTitle || '기대 출력')}</div>
+        <pre>${escapeHtml(s.expectCode)}</pre>
+      </div>`;
+  } else if (s.expectList) {
+    expectHtml = `
+      <div class="expect-box">
+        <div class="box-tag">${escapeHtml(s.expectTitle || '확인 사항')}</div>
+        <ul>${s.expectList.map((item) => `<li>${item}</li>`).join('')}</ul>
+      </div>`;
+  }
+
+  $('stage').innerHTML = `
+    <div class="step-meta">
+      <div class="step-badges">
+        <span class="step-num">STEP ${String(current + 1).padStart(2, '0')} / ${STEPS.length}</span>
+        <span class="step-part">${escapeHtml(s.part)}</span>
+        <span class="step-est">예상 소요 ${escapeHtml(s.est)}</span>
+      </div>
+      <button type="button" id="btnDoneToggle" class="done-toggle ${isDone ? 'checked' : ''}">
+        ${isDone ? '✓ 완료됨 (C)' : '☐ 이 단계 완료 표시 (C)'}
+      </button>
+    </div>
+    <h1 class="step-title">${escapeHtml(s.title)}</h1>
+    <p class="step-goal">${escapeHtml(s.goal)}</p>
+    <div class="step-grid">
+      <div class="stack">${cmdCards}</div>
+      <div class="stack">
+        ${expectHtml}
+        <div class="tip-box ${s.tipTone || 'blue'}">${s.tip}</div>
+      </div>
+    </div>
+  `;
+
+  $('stage').querySelectorAll('.copy-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.copyIdx);
+      copyText(s.commands[idx].code, btn);
+    });
+  });
+
+  $('btnDoneToggle').addEventListener('click', toggleDoneCurrent);
+}
+
+function updateUI() {
+  renderStep();
+  history.replaceState(null, '', `#step=${current + 1}`);
+
+  $('stepSelect').value = String(current);
+  $('stepCounter').textContent = `STEP ${String(current + 1).padStart(2, '0')} / ${STEPS.length}`;
+  $('btnPrev').disabled = current === 0;
+  $('btnNext').disabled = current === STEPS.length - 1;
+
+  const doneCount = doneSet.size;
+  const pill = $('progressPill');
+  pill.textContent = `완료 ${doneCount} / ${STEPS.length}`;
+  pill.classList.toggle('all-done', doneCount === STEPS.length);
+
+  // Part nav highlight
+  const partBtns = $('partNav').querySelectorAll('button');
+  PARTS.forEach((p, i) => {
+    const nextStart = PARTS[i + 1] ? PARTS[i + 1].start : STEPS.length;
+    partBtns[i].classList.toggle('active', current >= p.start && current < nextStart);
+  });
+
+  // Rail
+  $('stepRail').querySelectorAll('button').forEach((btn, i) => {
+    btn.classList.toggle('current', i === current);
+    btn.classList.toggle('done', doneSet.has(STEPS[i].id));
+  });
+
+  // TOC
+  $('tocGrid').querySelectorAll('button').forEach((btn, i) => {
+    const isDone = doneSet.has(STEPS[i].id);
+    btn.classList.toggle('selected', i === current);
+    btn.classList.toggle('done', isDone);
+    const statusEl = btn.querySelector('small');
+    statusEl.textContent = `${isDone ? '✓ 완료' : '미완료'} · ${STEPS[i].est}`;
+  });
+}
+
+function go(idx) {
+  current = Math.max(0, Math.min(STEPS.length - 1, idx));
+  showToc = false;
+  syncOverlays();
+  updateUI();
+}
+
+function toggleDoneCurrent() {
+  const id = STEPS[current].id;
+  if (doneSet.has(id)) doneSet.delete(id);
+  else doneSet.add(id);
+  saveDone(doneSet);
+  updateUI();
+}
+
+function syncOverlays() {
+  $('tocOverlay').classList.toggle('hidden', !showToc);
+  $('sosOverlay').classList.toggle('hidden', !showSos);
+}
+
+function init() {
+  $('partNav').innerHTML = PARTS.map(
+    (p) => `<button type="button" data-start="${p.start}">${escapeHtml(p.name)}</button>`
+  ).join('');
+  $('partNav').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) go(Number(btn.dataset.start));
+  });
+
+  $('stepSelect').innerHTML = STEPS.map(
+    (s, i) => `<option value="${i}">STEP ${String(i + 1).padStart(2, '0')} · ${escapeHtml(s.title)}</option>`
+  ).join('');
+  $('stepSelect').addEventListener('change', (e) => go(Number(e.target.value)));
+
+  $('stepRail').innerHTML = STEPS.map(
+    (s, i) => `<button type="button" data-idx="${i}" title="STEP ${i + 1}: ${escapeHtml(s.title)}"></button>`
+  ).join('');
+  $('stepRail').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) go(Number(btn.dataset.idx));
+  });
+
+  $('tocGrid').innerHTML = STEPS.map(
+    (s, i) => `<button type="button" data-idx="${i}"><span>STEP ${String(i + 1).padStart(2, '0')}</span><b>${escapeHtml(s.title)}</b><small>미완료 · ${escapeHtml(s.est)}</small></button>`
+  ).join('');
+  $('tocGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) go(Number(btn.dataset.idx));
+  });
+
+  $('brandHome').addEventListener('click', (e) => { e.preventDefault(); go(0); });
+  $('btnPrev').addEventListener('click', () => go(current - 1));
+  $('btnNext').addEventListener('click', () => go(current + 1));
+  $('btnToc').addEventListener('click', () => { showToc = !showToc; showSos = false; syncOverlays(); });
+  $('btnSos').addEventListener('click', () => { showSos = !showSos; showToc = false; syncOverlays(); });
+  $('btnCloseToc').addEventListener('click', () => { showToc = false; syncOverlays(); });
+  $('btnCloseSos').addEventListener('click', () => { showSos = false; syncOverlays(); });
+  $('btnReset').addEventListener('click', () => {
+    doneSet = new Set();
+    saveDone(doneSet);
+    updateUI();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) && e.key !== 'Escape') return;
+    const k = e.key.toLowerCase();
+    if (['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'Home', 'End'].includes(e.key)) e.preventDefault();
+    if (k === 'arrowright' || k === 'pagedown') go(current + 1);
+    else if (k === 'arrowleft' || k === 'pageup') go(current - 1);
+    else if (k === 'home') go(0);
+    else if (k === 'end') go(STEPS.length - 1);
+    else if (k === 'c') toggleDoneCurrent();
+    else if (k === 'g') { showToc = !showToc; showSos = false; syncOverlays(); }
+    else if (k === 't') { showSos = !showSos; showToc = false; syncOverlays(); }
+    else if (k === 'escape') { showToc = false; showSos = false; syncOverlays(); }
+  });
+
+  syncOverlays();
+  updateUI();
+}
+
+init();
+</script>
+</body>
+</html>

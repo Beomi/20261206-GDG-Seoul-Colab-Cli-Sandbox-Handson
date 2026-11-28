@@ -37,12 +37,16 @@ mkdir -p .agents/skills
 cp -R skills/colab-agent-house .agents/skills/colab-agent-house
 ```
 
-### Gemini CLI 사용자
+### Gemini CLI / `agy` CLI (Antigravity) 사용자
 
 ```bash
 mkdir -p .gemini/skills
 cp -R skills/colab-agent-house .gemini/skills/colab-agent-house
 ```
+
+> **한 번만 설치하면 끝**: 위처럼 내 맥북의 Claude Code, Codex CLI, `agy` CLI, Gemini CLI 등에 스킬을 한 번만 설치해 두면, 이후에는 어떤 에이전트를 쓰든 무거운 작업이나 장시간 작업을 원격 Colab VM으로 자연스럽게 오프로드할 수 있습니다.
+> - 장시간 실행 시에는 `colab exec -s agent-house --timeout 0`으로 무출력 타임아웃을 끄고, 커널이 활성 상태를 유지하도록 실행하세요(커널 밖 `nohup ... &`만 띄워놓고 커널이 `IDLE`이 되면 유휴 종료될 수 있습니다).
+> - **Colab Pro / Pro+**를 쓰면 같은 스킬 그대로 **최대 24시간 백그라운드 실행**까지 확장할 수 있으며, 중간 결과를 `/content/drive/MyDrive/colab-agent-house`에 체크포인트로 저장해 두면 안전합니다.
 
 > 위 스킬 폴더 자동 인식을 지원하지 않는 버전이라면, 각 도구의 지침 파일(`CLAUDE.md` / `AGENTS.md` / `GEMINI.md`) 맨 위에 아래 한 줄을 추가해 주세요.
 >

@@ -29,8 +29,9 @@ Use this skill whenever the user asks you to inspect files, write reports, proce
    - **Never** run destructive root-level commands (`rm -rf /`, `rm -rf /content/drive`, etc.).
 3. **Flush Drive writes**:
    - After writing or deleting important files under `/content/drive/MyDrive/colab-agent-house`, call `os.sync()` in Python so Google Drive (`drivefs`) flushes changes promptly.
-4. **Reliable execution & exit codes**:
+4. **Reliable execution, liveness & exit codes**:
    - Prefer `colab exec -s agent-house -f <local_script.py>` or piped Python via `stdin` (`cat <<'PY' | colab exec -s agent-house --timeout 60`).
+   - **Long-running offload**: Colab maintains VM liveness via **active kernel execution** (not background OS processes alone). For long jobs, pass `--timeout 0` (disables idle-output timeout) and keep work running inside the kernel rather than detaching via `nohup ... &` and leaving the kernel `IDLE`. Periodically save checkpoints to `/content/drive/MyDrive/colab-agent-house` with `os.sync()` (on Colab Pro/Pro+, active background execution can run up to 24h, though checkpoints protect against early preemption).
    - Remember IPython `!cmd` shell escapes do **not** propagate non-zero exit codes reliably; use Python `subprocess.run(..., check=True)` or `colab ssh -s agent-house -- <cmd>` (if SSH keys are configured) when exit codes matter.
 5. **Auditability & cleanup**:
    - Export session history when finishing significant tasks (`colab log -s agent-house -o execution_log.md` if requested).

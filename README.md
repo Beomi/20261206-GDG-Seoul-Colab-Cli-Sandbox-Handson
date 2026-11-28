@@ -10,6 +10,8 @@
 
 이 레포지토리는 **Colab Pro나 TPU 없이도 무료 Google 계정만으로** `google-colab-cli`를 이용해 AI Agent에게 안전하고 복구 가능한 클라우드 작업실("Colab 집")을 만들어 주는 75분 핸즈온 자료입니다.
 
+> **Personal Agent 오프로드(Offload) 관점**: 내 맥북의 **Claude Code · Codex CLI · `agy` CLI · Gemini CLI** 등에 스킬(`SKILL.md`)을 한 번만 설치해 두면, 내 노트북은 **지휘소(Control Plane)**로만 쓰고 실제 파일 조작·패키지 설치·장시간 실행은 **원격 Colab VM(Execution Plane)**으로 오프로드할 수 있습니다. 무료 계정($0)으로 시작하고, 필요할 때는 **Colab Pro / Pro+의 최대 24시간 백그라운드 실행**(커널 활성 유지 + Drive 체크포인트)과 GPU/TPU까지 같은 스킬 그대로 확장할 수 있습니다.
+
 ---
 
 ## 아키텍처 한눈에 보기
@@ -55,7 +57,7 @@
 
 | 시간 | 단계 | 주제 및 가이드 |
 | --- | --- | --- |
-| 00–10분 | 오프닝 | 왜 로컬 샌드박스 대신 Colab + Drive인가? · [발표 슬라이드](slides/deck.md) |
+| 00–10분 | 오프닝 | 왜 로컬 샌드박스 대신 Colab + Drive인가? · [발표용 HTML 슬라이드](slides/index.html) / [학생용 Step-by-Step 가이드](slides/guide.html) / [Marp 초안](slides/deck.md) |
 | 10–25분 | Step 1 | [무료 Colab 집 짓기 & Google Drive 마운트](docs/01-setup-and-colab-house.md) |
 | 25–40분 | Step 2 | [범용 터미널 Agent에 `SKILL.md` 입히기](docs/02-agent-skill-integration.md) |
 | 40–55분 | Step 3 | [안전성 & 복구 체감 시연 (VM 격리 + Drive 휴지통/버전 복구)](docs/03-safety-and-recovery-lab.md) |
@@ -124,6 +126,8 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 │   └── tests/
 │       └── test_colab_tools.py            # 단위 테스트 (표준 라이브러리 unittest)
 └── slides/
+    ├── index.html                         # 발표자용 오프라인 HTML 슬라이드 (←/→, N 노트, S 출처, G 목차, F 전체화면)
+    ├── guide.html                         # 학생 따라하기용 Step-by-Step 가이드 슬라이드 (명령어 복사, 기대 출력, 완료 체크, SOS 해결)
     └── deck.md                            # Marp 발표 슬라이드 초안
 ```
 

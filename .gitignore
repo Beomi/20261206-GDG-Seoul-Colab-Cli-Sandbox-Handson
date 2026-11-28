@@ -23,6 +23,8 @@ session_audit.*
 # Slides build artifacts
 slides/*.pdf
 slides/*.html
+!slides/index.html
+!slides/guide.html
 slides/*.pptx
 
 # OS
