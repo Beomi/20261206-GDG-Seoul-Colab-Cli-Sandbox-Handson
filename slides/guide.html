@@ -648,26 +648,31 @@ const STEPS = [
     part: 'Part 4 · GPU 렌더 (선택)',
     est: '8분',
     title: 'Remotion three.js 장면을 CPU vs GPU로 렌더해 비교하기',
-    goal: '레포의 scripts/remotion_gpu_render.py로 Remotion 공식 three.js 템플릿(WebGL 장면)을 CPU 모드와 GPU 모드로 두 번 렌더하고 시간을 비교합니다.',
+    goal: '레포의 scripts/remotion_gpu_render.py로 무거운 three.js 장면(HeavyScene: 구슬 2만 개 + 그림자, 1080p)을 CPU 모드와 GPU 모드로 두 번 렌더하고 시간을 비교합니다. 렌더 코드는 Drive의 colab-agent-house/remotion-demo에, 결과는 Drive의 renders/&lt;실행 시각&gt;에 저장됩니다.',
     commands: [
       {
-        label: 'TERMINAL · 렌더 벤치마크 실행 (빠르게 보려면 REMOTION_FRAMES=0-89)',
+        label: 'TERMINAL · 렌더 벤치마크 실행 (CPU 쪽이 13분 정도 걸림 · 빠르게 보려면 REMOTION_FRAMES=0-29)',
         code: 'colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py'
       },
       {
         label: 'CHAT · Cloud Agent 사용자는 채팅으로',
         isPrompt: true,
-        code: 'colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py 를 실행해서\nCPU/GPU 렌더 시간을 비교해줘. 결과 mp4는 Drive renders 폴더에 넣어줘.'
+        code: 'colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py 를 실행해서\nCPU/GPU 렌더 시간을 비교해줘. 끝나면 Drive renders 아래 새 폴더 경로와\nbenchmark.json 내용을 알려줘.'
+      },
+      {
+        label: 'CHAT · 장면을 고쳐서 다시 렌더 (코드도 Drive에서 수정)',
+        isPrompt: true,
+        code: 'Drive의 colab-agent-house/remotion-demo/src 에서 배경색을 남색으로 바꾸고\n렌더 스크립트를 REMOTION_SKIP_CPU=1 로 다시 실행해줘.'
       },
       {
         label: 'TERMINAL · 끝나면 GPU 세션 종료',
         code: 'colab stop -s render-l4'
       }
     ],
-    expectTitle: '출력 형식 (숫자는 실행 환경마다 다름)',
-    expectCode: '=== Remotion render benchmark ===\ncomposition=Scene frames=0-299\n   cpu-swangle:   ...s\n gpu-angle-egl:   ...s\n       speedup:   ...x',
+    expectTitle: 'Colab L4 실측 결과 (2026-12, 숫자는 세션마다 조금씩 다름)',
+    expectCode: '[gpu-angle-egl] 24.4s, peak GPU memory ... MiB\n[drive] Saved renders to /content/drive/MyDrive/colab-agent-house/renders/&lt;실행 시각&gt;\n\n=== Remotion render benchmark ===\ncomposition=HeavyScene frames=0-149\n   cpu-swangle:   762.1s\n gpu-angle-egl:    24.4s\n       speedup:   31.23x',
     tipTone: 'green',
-    tip: '<b>무엇이 다른가요?</b> CPU 모드는 WebGL을 소프트웨어로 흉내 내고(<code>--gl=swangle</code>), GPU 모드는 L4로 직접 그립니다(<code>--gl=angle-egl</code> + Chrome for Testing). GPU 효과는 3D · WebGL · 블러 · 그림자가 많은 장면에서 크고, 단순 2D 텍스트 애니메이션은 차이가 작을 수 있습니다. 결과 MP4는 휴대폰 Drive 앱의 <code>colab-agent-house/renders</code>에서 바로 재생해 보세요.'
+    tip: '<b>무엇이 다른가요?</b> CPU 모드는 WebGL을 소프트웨어로 흉내 내고(<code>--gl=swangle</code>), GPU 모드는 L4로 직접 그립니다(<code>--gl=angle-egl</code> + Chrome for Testing). GPU 효과는 3D · WebGL · 블러 · 그림자가 많은 장면에서 크고, 단순 2D 텍스트 애니메이션은 차이가 작을 수 있습니다. 결과 MP4는 휴대폰 Drive 앱의 <code>colab-agent-house/renders</code>에서 바로 재생해 보세요. 코드가 Drive에 있으니 Agent가 장면을 망쳐도 Drive 버전 기록으로 되돌릴 수 있습니다.'
   },
   {
     id: 'step-16',

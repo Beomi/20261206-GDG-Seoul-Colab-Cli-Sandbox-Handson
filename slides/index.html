@@ -1577,18 +1577,20 @@ PY</pre>
     seconds: 300,
     refs: ['COLABGPU', 'REMOTIONGPU', 'REPO'],
     notes: [
-      '레포의 scripts/remotion_gpu_render.py 하나로 끝납니다. VM 안에서 Node 22와 Chrome 라이브러리를 설치하고, Remotion 공식 three.js 템플릿을 만든 뒤 같은 장면을 CPU 모드와 GPU 모드로 두 번 렌더해 시간을 비교합니다.',
-      'Cloud Agent 사용자는 오른쪽 문장을 채팅으로 보내면 됩니다. 결과 MP4는 Drive renders 폴더로 들어가니 휴대폰 Drive 앱에서 바로 재생해 보세요. 마지막에 colab stop으로 GPU 세션을 꼭 끄세요.'
+      '레포의 scripts/remotion_gpu_render.py 하나로 끝납니다. VM 안에서 Node 22와 Chrome 라이브러리를 설치하고, Remotion three.js 템플릿에 무거운 장면(HeavyScene: 그림자를 드리우는 구슬 2만 개, 1080p)을 넣어 CPU 모드와 GPU 모드로 두 번 렌더해 시간을 비교합니다. 실측 결과 150프레임에 CPU 762초, L4 24초로 31배 빨랐습니다.',
+      '함정 하나: Colab VM은 NVIDIA EGL 드라이버를 등록하지 않아서, 그대로 두면 Chrome이 Hardware accelerated라고 표시하면서도 CPU로 그립니다. 스크립트가 등록 파일을 만들어 해결하고, 렌더 중 nvidia-smi로 GPU 메모리가 실제로 올라가는지 확인합니다. 반대로 휴대폰 1대짜리 가벼운 템플릿 장면은 GPU가 오히려 느렸습니다(30초 대 38초).',
+      '렌더 코드와 결과는 Drive가 관리합니다. 코드 원본은 Drive의 remotion-demo 폴더, 결과는 renders 아래 실행 시각 폴더에 MP4와 benchmark.json으로 남습니다. VM에는 node_modules와 임시 파일만 둡니다. node_modules는 작은 파일 수만 개라 Drive 마운트에 두면 느리기 때문입니다.',
+      'Cloud Agent 사용자는 오른쪽 문장을 채팅으로 보내면 됩니다. 결과 MP4는 Drive renders 아래 새 폴더로 들어가니 휴대폰 Drive 앱에서 바로 재생해 보세요. 마지막에 colab stop으로 GPU 세션을 꼭 끄세요.'
     ],
     render: () => `
       <div class="two-col reveal" style="--d:80">
         <div class="code-box compact">
           <div class="code-label"><i></i><i></i><i></i><span>LOCAL PC · TERMINAL (Pro / Pro+)</span></div>
-          <pre><span class="cm"># 1. L4 GPU 세션 + (선택) Drive 마운트</span>
+          <pre><span class="cm"># 1. L4 GPU 세션 + Drive 마운트 (필수)</span>
 colab new -s render-l4 --gpu L4
 colab drivemount -s render-l4
 
-<span class="cm"># 2. three.js 템플릿을 CPU vs GPU로 렌더 &amp; 시간 비교</span>
+<span class="cm"># 2. HeavyScene(구슬 2만 개)을 CPU vs GPU로 렌더 &amp; 비교</span>
 <span class="cm">#    CPU: --gl=swangle   GPU: --gl=angle-egl + Chrome for Testing</span>
 colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py
 
@@ -1599,20 +1601,20 @@ colab stop -s render-l4</pre>
           <div class="code-box compact blue">
             <div class="code-label"><i></i><i></i><i></i><span>CLOUD AGENT · 채팅 한 줄 (피클 / Dots / Muse)</span></div>
             <pre>colab new -s render-l4 --gpu L4 로 GPU 세션을 만들고
-scripts/remotion_gpu_render.py 를 --timeout 0 으로 실행해서
-CPU/GPU 렌더 시간을 비교해줘. mp4는 Drive renders 폴더에.</pre>
+drivemount 후 scripts/remotion_gpu_render.py 를
+--timeout 0 으로 실행해서 CPU/GPU 렌더 시간을 비교해줘.</pre>
           </div>
           <div class="code-box compact">
-            <div class="code-label"><i></i><i></i><i></i><span>스크립트 출력 · Scene 300프레임 1280×720</span></div>
+            <div class="code-label"><i></i><i></i><i></i><span>L4 실측 · HeavyScene 150프레임 1920×1080</span></div>
             <pre>=== Remotion render benchmark ===
-   cpu-swangle:   ___ s
- gpu-angle-egl:   ___ s
-       speedup:   ___ x</pre>
+   cpu-swangle:   762.1s
+ gpu-angle-egl:    24.4s
+       speedup:   <b style="color:var(--green,#34A853)">31.23x</b></pre>
           </div>
         </div>
       </div>
       <div class="callout green reveal" style="--d:200;font-size:20px">
-        <b>같은 집 규칙 그대로:</b> 렌더 파일은 <code>/content/sandbox</code>에서 만들고 결과 MP4만 <code>colab-agent-house/renders</code>로 → 휴대폰 Drive 앱에서 바로 재생
+        <b>코드와 결과는 Drive가 관리:</b> 코드 원본 <code>colab-agent-house/remotion-demo</code> → VM <code>/content/sandbox</code>에서 렌더(node_modules는 VM에만) → MP4 · benchmark.json은 <code>renders/&lt;실행 시각&gt;</code>으로. 버전 기록 · 휴대폰 재생
       </div>`
   },
   {

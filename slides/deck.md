@@ -606,14 +606,14 @@ colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py
 
 **Cloud Agent(피클 · Dots · Muse)는 채팅 한 줄:**
 
-> `colab new -s render-l4 --gpu L4` 로 GPU 세션 만들고 drivemount도 해줘(승인 URL은 나한테 보내줘). 그다음 `colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py` 실행해서 CPU/GPU 렌더 시간을 비교해줘. 결과 mp4는 Drive renders 폴더에 넣어줘.
+> `colab new -s render-l4 --gpu L4` 로 GPU 세션 만들고 drivemount도 해줘(승인 URL은 나한테 보내줘). 그다음 `colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py` 실행해서 CPU/GPU 렌더 시간을 비교해줘. 끝나면 Drive renders 아래 새 폴더 경로와 benchmark.json 내용을 알려줘.
 
 ```text
 === Remotion render benchmark ===
-composition=Scene frames=0-299
-   cpu-swangle:   ...s
- gpu-angle-egl:   ...s
-       speedup:   ...x
+composition=HeavyScene frames=0-149
+   cpu-swangle:   762.1s
+ gpu-angle-egl:    24.4s
+       speedup:   31.23x
 ```
 
 - 끝나면 반드시 `colab stop -s render-l4` (컴퓨트 유닛 소모 중단)

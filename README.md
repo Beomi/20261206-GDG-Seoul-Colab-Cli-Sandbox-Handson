@@ -161,7 +161,8 @@ mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json
 │   ├── 03-safety-and-recovery-lab.md      # Step 3: VM 리셋, Drive 휴지통/버전 복구 실습
 │   └── 04-gpu-remotion-render.md          # Step 4: Colab L4 GPU로 Remotion 영상 렌더 (시연·선택)
 ├── examples/
-│   └── remotion-gpu-render-output.md      # Step 4 렌더 스크립트 출력 예시 (형식 · 실패 케이스)
+│   ├── remotion-gpu-render-output.md      # Step 4 렌더 스크립트 실제 출력 (L4 실측 · 실패 케이스)
+│   └── motion-colab-cli/                  # 핸즈온 소개 모션 그래픽 (Remotion + three.js, L4 렌더)
 ├── skills/
 │   └── colab-agent-house/
 │       └── SKILL.md                       # Agent용 공통 스킬 지침서
