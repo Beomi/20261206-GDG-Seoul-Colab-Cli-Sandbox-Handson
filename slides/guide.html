@@ -91,7 +91,7 @@ body{margin:0;background:var(--white);color:var(--black)}
 .nav-group select{max-width:420px;font-size:13px}
 .step-counter{font:13px var(--mono);font-weight:700}
 
-.step-rail{display:grid;grid-template-columns:repeat(17,1fr);gap:4px}
+.step-rail{display:grid;grid-template-columns:repeat(21,1fr);gap:4px}
 .app .step-rail button{height:10px;padding:0;border:0;border-radius:4px;background:var(--light-grey)}
 .app .step-rail button.done{background:var(--medium-green)}
 .app .step-rail button.current{background:var(--medium-blue);box-shadow:0 0 0 2px var(--light-blue)}
@@ -140,7 +140,7 @@ body{margin:0;background:var(--white);color:var(--black)}
   <header class="app-header">
     <a href="#step=1" class="brand" id="brandHome">GDG SEOUL<span> 2026</span><em>STUDENT GUIDE</em></a>
     <div class="header-tools">
-      <span class="progress-pill" id="progressPill">완료 0 / 17</span>
+      <span class="progress-pill" id="progressPill">완료 0 / 21</span>
       <button id="btnToc">전체 단계 <kbd>G</kbd></button>
       <button id="btnSos" class="sos-btn">막혔나요? SOS <kbd>T</kbd></button>
       <button id="btnReset">체크 초기화</button>
@@ -157,7 +157,7 @@ body{margin:0;background:var(--white);color:var(--black)}
       <select id="stepSelect" aria-label="단계 선택"></select>
       <button id="btnNext">다음 단계 →</button>
     </div>
-    <span class="step-counter" id="stepCounter">STEP 01 / 17</span>
+    <span class="step-counter" id="stepCounter">STEP 01 / 21</span>
   </nav>
 
   <div class="step-rail" id="stepRail" aria-label="실습 진행 막대"></div>
@@ -168,10 +168,10 @@ body{margin:0;background:var(--white);color:var(--black)}
   </footer>
 
   <!-- TOC Modal -->
-  <div class="overlay hidden" id="tocOverlay" role="dialog" aria-label="전체 17단계 목차">
+  <div class="overlay hidden" id="tocOverlay" role="dialog" aria-label="전체 21단계 목차">
     <div class="modal">
       <div class="modal-head">
-        <h2>전체 17단계 Step-by-Step 실습 목차</h2>
+        <h2>전체 21단계 Step-by-Step 실습 목차</h2>
         <button id="btnCloseToc">닫기 ✕</button>
       </div>
       <div class="toc-grid" id="tocGrid"></div>
@@ -212,6 +212,16 @@ colab new -s agent-house</pre>
 colab drivemount -s agent-house
 colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py</pre>
         </div>
+        <div class="sos-item">
+          <h3>5. [Cloud Agent] 코드를 입력 못 하거나 매번 로그인을 다시 물어요</h3>
+          <p>Agent가 대기 중인 명령에 코드를 못 넣으면, 명령을 백그라운드 터미널 세션(예: <code>tmux</code>)에 띄운 채 기다려 달라고 요청하세요. 매번 다시 묻는 건 컨테이너에 OS 키링이 없어서입니다. gcloud ADC(SOS 2번의 4개 스코프)로 로그인한 뒤 <code>colab --auth=adc</code>로 실행해 달라고 하세요.</p>
+          <pre>colab --auth=adc sessions</pre>
+        </div>
+        <div class="sos-item">
+          <h3>6. [Cloud Agent] 실습 후 인증 정보 정리</h3>
+          <p>Google 인증 정보가 서비스 회사의 Cloud PC에 남아 있습니다. Agent에게 로그아웃을 시키고, Google 계정 <b>보안 › 서드파티 앱 및 서비스</b>에서 연결을 해제하세요. 컨테이너가 재시작되면 설치·토큰이 사라질 수 있으니 그때는 Step 01–03을 다시 보내면 됩니다.</p>
+          <pre>colab logout</pre>
+        </div>
       </div>
     </div>
   </div>
@@ -219,18 +229,113 @@ colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py</pre>
 
 <script>
 const PARTS = [
-  { name: '0. 사전 준비', start: 0 },
-  { name: '1. 무료 집 짓기', start: 3 },
-  { name: '2. SKILL.md 연결', start: 7 },
-  { name: '3. 안전·복구 체험', start: 9 },
-  { name: '4. 미니 Python Agent', start: 12 },
-  { name: '5. 마무리 정리', start: 16 }
+  { name: 'A. Cloud Agent (피클·Dots·Muse)', start: 0 },
+  { name: '0. Local 사전 준비', start: 4 },
+  { name: '1. Local 집 짓기', start: 7 },
+  { name: '2. SKILL.md 연결', start: 11 },
+  { name: '3. 안전·복구 체험', start: 13 },
+  { name: '4. 미니 Python Agent', start: 16 },
+  { name: '5. 마무리 정리', start: 20 }
 ];
 
 const STEPS = [
   {
+    id: 'cloud-01',
+    part: 'Part A · Cloud Agent',
+    est: '4분',
+    title: '[Cloud Agent] 채팅으로 레포 클론 & google-colab-cli 설치',
+    goal: '피클 · OpenAI Dots · Meta Muse처럼 서비스 회사의 클라우드 컴퓨터(Cloud PC)에서 도는 Agent에게, 채팅만으로 실습 레포와 Colab CLI를 설치시킵니다. 내 컴퓨터의 터미널 Agent를 쓴다면 이 Part를 건너뛰고 Step 05부터 시작하세요.',
+    commands: [
+      {
+        label: 'CHAT · Agent 앱 채팅창에 붙여넣기',
+        isPrompt: true,
+        code: 'https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson 를 클론하고\ngoogle-colab-cli를 pip로 설치한 뒤 colab version 결과를 알려줘.'
+      }
+    ],
+    expectTitle: '정상 확인 포인트',
+    expectList: [
+      'Agent가 클론 완료와 함께 <code>colab version</code> 결과(버전 번호)를 답장합니다.',
+      'Cloud PC는 2코어 · 약 1.45GB 수준으로 작습니다. 여기에는 <b>CLI만</b> 설치하고, 데이터 · 패키지 · 계산은 전부 Colab VM에서 합니다.'
+    ],
+    tipTone: 'red',
+    tip: '<b>보안 필독:</b> 이어지는 로그인에서 Google 인증 정보가 <b>서비스 회사의 Cloud PC</b>에 저장됩니다. 반드시 <b>테스트용 무료 서브 Google 계정</b>을 쓰세요. 실습 후 정리 방법은 Step 04에 있습니다.'
+  },
+  {
+    id: 'cloud-02',
+    part: 'Part A · Cloud Agent',
+    est: '5분',
+    title: '[Cloud Agent] 채팅으로 Colab 로그인 (URL ↔ 코드 릴레이)',
+    goal: 'Agent가 무료 CPU 세션(agent-house)을 만들고, 브라우저 승인이 필요한 OAuth 단계만 사람이 휴대폰에서 처리합니다. 터미널 대신 채팅이 통로입니다.',
+    commands: [
+      {
+        label: 'CHAT · Agent 앱 채팅창에 붙여넣기',
+        isPrompt: true,
+        code: 'colab new -s agent-house 를 실행해서 로그인 URL만 보내줘.\n내가 승인하고 받은 코드를 보내면 그대로 입력해줘.'
+      }
+    ],
+    expectTitle: '따라 하기',
+    expectList: [
+      '1) Agent가 채팅으로 보내준 <code>https://accounts.google.com/...</code> 링크를 휴대폰 브라우저에서 엽니다.',
+      '2) 테스트용 Google 계정으로 로그인하고 권한을 승인합니다.',
+      '3) 화면의 <b>일회용 인증 코드</b>를 복사해 채팅으로 회신합니다.',
+      '4) Agent가 <code>Session READY</code>를 알려주면 성공!'
+    ],
+    tipTone: 'blue',
+    tip: '<b>Human Bootstraps 그대로:</b> 명령 실행은 Agent가, 브라우저 승인만 사람이 합니다. 매번 로그인을 다시 묻거나 코드를 입력하지 못하면 상단 <b>SOS</b>의 Cloud Agent 항목을 보세요.'
+  },
+  {
+    id: 'cloud-03',
+    part: 'Part A · Cloud Agent',
+    est: '5분',
+    title: '[Cloud Agent] 채팅으로 Drive 마운트 · 검증 · 샘플 파일 준비',
+    goal: '같은 URL ↔ 코드 릴레이로 Google Drive를 마운트하고, 마운트 검증 스크립트와 실습용 샘플 파일 생성까지 Agent에게 맡깁니다.',
+    commands: [
+      {
+        label: 'CHAT · Agent 앱 채팅창에 붙여넣기',
+        isPrompt: true,
+        code: 'colab drivemount -s agent-house 도 같은 방식으로 진행해줘. Drive 승인 URL을 보내주면 내가 승인할게.\n끝나면 아래 두 명령을 차례로 실행하고 결과를 알려줘.\ncolab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py\ncolab exec -s agent-house -f scripts/setup_sandbox_files.py'
+      }
+    ],
+    expectTitle: '정상 응답 예시',
+    expectCode: 'Drive mounted: True\nAgent house directory ready: /content/drive/MyDrive/colab-agent-house\n... (샘플 파일 생성 완료 메시지)',
+    tipTone: 'green',
+    tip: '<b>결과 확인은 Drive 앱으로:</b> 휴대폰 Google Drive 앱에서 <code>내 드라이브 › colab-agent-house</code> 폴더가 생겼는지 직접 열어 보세요. Agent가 만든 결과물이 저절로 동기화됩니다.'
+  },
+  {
+    id: 'cloud-04',
+    part: 'Part A · Cloud Agent',
+    est: '5분',
+    title: '[Cloud Agent] 집 규칙(SKILL.md) 주입 & 첫 미션 · 실습 후 정리',
+    goal: 'Agent에게 안전 집 규칙을 읽히고 첫 작업을 시킨 뒤, 실습이 끝나면 Cloud PC에 남은 인증을 정리합니다.',
+    commands: [
+      {
+        label: 'CHAT · 집 규칙 주입',
+        isPrompt: true,
+        code: 'skills/colab-agent-house/SKILL.md 를 읽고 앞으로 이 규칙대로 일해줘.\n무거운 작업은 전부 colab exec -s agent-house 로 보내.'
+      },
+      {
+        label: 'CHAT · 첫 미션',
+        isPrompt: true,
+        code: 'agent-house 세션에서 /content/drive/MyDrive/colab-agent-house/data/expenses.csv 를 읽고\n카테고리별 합계와 전체 총액을 report.md 맨 아래에 마크다운 표로 추가해줘.\n끝나면 Drive 경로만 알려줘.'
+      },
+      {
+        label: 'CHAT · 실습이 모두 끝난 뒤 정리',
+        isPrompt: true,
+        code: 'colab logout 을 실행해서 Cloud PC에 저장된 Colab 인증을 지워줘.'
+      }
+    ],
+    expectTitle: '확인 & 다음 단계',
+    expectList: [
+      '휴대폰 Drive 앱에서 <code>report.md</code>에 표가 추가됐는지 확인합니다.',
+      '정리 후에는 Google 계정의 <b>보안 › 서드파티 앱 및 서비스</b>에서 Colab CLI 연결도 해제하세요.',
+      '이제 <b>Step 14 (Part 3 · 안전·복구 체험)</b>로 이동하세요. Step 05~13은 Local PC용입니다.'
+    ],
+    tipTone: 'yellow',
+    tip: '<b>Part 3 실습도 채팅으로:</b> 이후 Step의 <code>colab exec ...</code> 명령은 "이 명령 그대로 실행하고 결과 알려줘"와 함께 채팅으로 보내면 됩니다. Drive 휴지통 · 버전 복원은 휴대폰 Drive 앱이나 drive.google.com에서 직접 해 보세요.'
+  },
+  {
     id: 'step-01',
-    part: 'Part 0 · 사전 준비',
+    part: 'Part 0 · Local PC 사전 준비',
     est: '3분',
     title: '레포지토리 준비 및 로컬 환경 점검',
     goal: '실습 레포지토리 폴더로 이동한 뒤, 내 컴퓨터가 macOS / Linux(또는 Windows WSL2)와 Python 3.11+를 갖추고 있는지 확인합니다.',
@@ -247,11 +352,11 @@ const STEPS = [
     expectTitle: '정상 출력 예시',
     expectCode: '=== Google Colab Agent House 환경 점검 ===\n[OK] OS: macOS (Darwin)\n[OK] python3: Python 3.13.x\n[OK] uv: uv 0.9.x\n[MISSING] colab CLI가 설치되어 있지 않습니다.',
     tipTone: 'blue',
-    tip: '<b>Windows 사용자 필독:</b> <code>google-colab-cli</code>는 macOS와 Linux만 공식 지원합니다. PowerShell 대신 <b>WSL2 (Ubuntu)</b> 터미널을 열어 그대로 따라 하세요. (이미 레포를 클론했다면 <code>bash scripts/check_env.sh</code>만 실행)'
+    tip: '<b>Cloud Agent(피클·Dots·Muse) 사용자</b>는 Step 01–04를 마쳤다면 Step 14로 이동하세요. <b>Windows 사용자 필독:</b> <code>google-colab-cli</code>는 macOS와 Linux만 공식 지원합니다. PowerShell 대신 <b>WSL2 (Ubuntu)</b> 터미널을 열어 그대로 따라 하세요. (이미 레포를 클론했다면 <code>bash scripts/check_env.sh</code>만 실행)'
   },
   {
     id: 'step-02',
-    part: 'Part 0 · 사전 준비',
+    part: 'Part 0 · Local PC 사전 준비',
     est: '3분',
     title: 'google-colab-cli 설치하기',
     goal: '터미널에서 무료 Google Colab VM을 직접 제어할 수 있도록 공식 CLI 도구(google-colab-cli)를 설치합니다.',
@@ -280,7 +385,7 @@ const STEPS = [
   },
   {
     id: 'step-02-install',
-    part: 'Part 0 · 사전 준비',
+    part: 'Part 0 · Local PC 사전 준비',
     est: '3분',
     title: '실습 파일 설치: Agent 스킬·훅 & 미니 Agent 의존성',
     goal: 'Part 2와 Part 4에서 쓸 SKILL.md · PreToolUse 훅 · 미니 Python Agent를 미리 설치하고, 표준 라이브러리 단위 테스트로 정상 동작을 확인합니다.',
@@ -309,11 +414,11 @@ const STEPS = [
       'Gemini API 키가 없어도 <code>--demo-script</code> 모드로 Part 4를 100% 완주할 수 있습니다.'
     ],
     tipTone: 'yellow',
-    tip: '<b>덮어쓰기 주의:</b> 이미 <code>.claude/settings.json</code>이나 <code>.agents/hooks.json</code>이 있다면 <code>cp</code>로 덮어쓰지 말고 <code>PreToolUse</code> 항목만 병합하세요. Part 2(Step 08)에서 스킬 동작을 다시 자세히 살펴봅니다.'
+    tip: '<b>덮어쓰기 주의:</b> 이미 <code>.claude/settings.json</code>이나 <code>.agents/hooks.json</code>이 있다면 <code>cp</code>로 덮어쓰지 말고 <code>PreToolUse</code> 항목만 병합하세요. Part 2(Step 12)에서 스킬 동작을 다시 자세히 살펴봅니다.'
   },
   {
     id: 'step-03',
-    part: 'Part 1 · 무료 집 짓기',
+    part: 'Part 1 · Local PC 집 짓기',
     est: '5분',
     title: '무료 CPU 세션 생성 & Google OAuth 로그인',
     goal: '가속기나 --high-mem 옵션 없이 무료 계정용 표준 CPU 런타임(agent-house)을 생성합니다.',
@@ -335,7 +440,7 @@ const STEPS = [
   },
   {
     id: 'step-04',
-    part: 'Part 1 · 무료 집 짓기',
+    part: 'Part 1 · Local PC 집 짓기',
     est: '4분',
     title: 'Google Drive 마운트하기 (colab drivemount)',
     goal: 'Agent의 작업 결과물이 휴지통·버전 관리로 보호되도록 Google Drive를 Colab VM(/content/drive)에 연결합니다.',
@@ -348,7 +453,7 @@ const STEPS = [
     expectTitle: '진행 순서',
     expectList: [
       '1) 터미널에 Drive 접근 승인 URL이 출력됩니다(브라우저가 자동으로 열릴 수도 있습니다).',
-      '2) Step 04에서 로그인한 <b>동일한 Google 계정</b>으로 Drive 권한을 승인합니다.',
+      '2) Step 08에서 로그인한 <b>동일한 Google 계정</b>으로 Drive 권한을 승인합니다.',
       '3) 터미널로 돌아와 <code>Enter</code>를 누르면 VM으로 인증 정보가 전달됩니다.'
     ],
     tipTone: 'blue',
@@ -356,7 +461,7 @@ const STEPS = [
   },
   {
     id: 'step-05',
-    part: 'Part 1 · 무료 집 짓기',
+    part: 'Part 1 · Local PC 집 짓기',
     est: '3분',
     title: '마운트 검증/재시도 & 전용 작업실 폴더 생성',
     goal: 'Drive가 실제로 마운트됐는지 검증하고, 마운트가 풀렸을 때 자동 재시도한 뒤 Agent 전용 폴더(colab-agent-house)를 만듭니다.',
@@ -369,11 +474,11 @@ const STEPS = [
     expectTitle: '정상 출력 예시',
     expectCode: 'Initial mount status (/content/drive): True\nDrive mounted: True\nAgent house directory ready: /content/drive/MyDrive/colab-agent-house\nEntries inside colab-agent-house (0): []',
     tipTone: 'yellow',
-    tip: '<b>2026-11-24 실전 팁:</b> Step 05에서 <code>ValueError: mount failed</code>가 떴더라도, 이 스크립트가 같은 런타임에서 <code>drive.mount(..., timeout_ms=30000)</code>를 재시도해 대부분 바로 해결됩니다!'
+    tip: '<b>2026-11-24 실전 팁:</b> Step 09에서 <code>ValueError: mount failed</code>가 떴더라도, 이 스크립트가 같은 런타임에서 <code>drive.mount(..., timeout_ms=30000)</code>를 재시도해 대부분 바로 해결됩니다!'
   },
   {
     id: 'step-06',
-    part: 'Part 1 · 무료 집 짓기',
+    part: 'Part 1 · Local PC 집 짓기',
     est: '2분',
     title: '실습용 샘플 파일 생성하기',
     goal: '내 개인 파일 대신 안전하게 실험할 수 있도록 임시 폴더(/content/sandbox)와 Drive 전용 폴더에 샘플 파일을 생성합니다.',
@@ -420,7 +525,7 @@ const STEPS = [
       '장시간 작업 시 <code>--timeout 0</code> 커널 활성 유지 + Drive <code>os.sync()</code> 체크포인트'
     ],
     tipTone: 'blue',
-    tip: '<b>Step 03에서 이미 설치했다면</b> 위 명령은 건너뛰고 아래 집 규칙만 확인하세요. <b>터미널 Agent가 설치되어 있지 않다면?</b> 이 단계와 Step 09은 구조만 눈으로 확인하고 완료 체크한 뒤, Step 10(복구 실습)와 Step 13(직접 만드는 미니 Python Agent)로 바로 넘어가도 100% 완주할 수 있습니다!'
+    tip: '<b>Step 07에서 이미 설치했다면</b> 위 명령은 건너뛰고 아래 집 규칙만 확인하세요. <b>터미널 Agent가 설치되어 있지 않다면?</b> 이 단계와 Step 13은 구조만 눈으로 확인하고 완료 체크한 뒤, Step 14(복구 실습)와 Step 17(직접 만드는 미니 Python Agent)로 바로 넘어가도 100% 완주할 수 있습니다!'
   },
   {
     id: 'step-08',
@@ -488,7 +593,7 @@ const STEPS = [
       "3) TERMINAL 2를 실행해 <code>['idea_1.txt', 'idea_2.txt']</code>가 돌아왔는지 확인합니다!"
     ],
     tipTone: 'red',
-    tip: '<b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 13의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
+    tip: '<b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 17의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
   },
   {
     id: 'step-11',
@@ -509,7 +614,7 @@ const STEPS = [
       '3) 이전 리비전(v1)을 확인하고 필요 시 다운로드하거나 현재 버전을 삭제해 v1으로 되돌립니다.'
     ],
     tipTone: 'yellow',
-    tip: '<b>동기화 팁:</b> Step 07 직후 1~2초 만에 덮어쓰면 <code>drivefs</code>가 단일 버전으로 합칠 수 있습니다. 15초 이상 지난 뒤 실행하거나, 중요 텍스트 파일은 폴더 안에서 <code>git commit</code>을 병행하면 이중 안전망이 됩니다.'
+    tip: '<b>동기화 팁:</b> Step 11 직후 1~2초 만에 덮어쓰면 <code>drivefs</code>가 단일 버전으로 합칠 수 있습니다. 15초 이상 지난 뒤 실행하거나, 중요 텍스트 파일은 폴더 안에서 <code>git commit</code>을 병행하면 이중 안전망이 됩니다.'
   },
   {
     id: 'step-12',
@@ -568,7 +673,7 @@ const STEPS = [
     expectTitle: '대화형 채팅 모드로도 실행 가능',
     expectCode: 'uv run python agent.py --session agent-house',
     tipTone: 'blue',
-    tip: '<b>API 키 발급:</b> <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a>에서 무료 API 키를 발급받을 수 있습니다. 키가 없다면 Step 14만 완료해도 충분합니다!'
+    tip: '<b>API 키 발급:</b> <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a>에서 무료 API 키를 발급받을 수 있습니다. 키가 없다면 Step 18만 완료해도 충분합니다!'
   },
   {
     id: 'step-15',
