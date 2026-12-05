@@ -234,7 +234,7 @@ body{margin:0;background:var(--white);color:var(--black)}
   <header class="app-header">
     <a href="#slide=1" class="brand" id="brandHome">GDG SEOUL<span> 2026</span><em>COLAB AGENT HOUSE</em></a>
     <div class="header-tools">
-      <span class="duration-badge" id="durationBadge">75:00 / 28장</span>
+      <span class="duration-badge" id="durationBadge">75:00 / 30장</span>
       <button id="btnGrid" aria-pressed="false">목차 <kbd>G</kbd></button>
       <button id="btnNotes" aria-pressed="false">발표자 노트 <kbd>N</kbd></button>
       <button id="btnRefs" aria-pressed="false">출처 <kbd>S</kbd></button>
@@ -348,7 +348,7 @@ const SOURCES = {
   },
   PICKLE: {
     title: '피클(Pickle) Agent 앱 실측 화면 (2026-12-05)',
-    detail: 'Agent 앱 내장 실행 환경: Intel Xeon Platinum 8488C 2코어, RAM 약 1.45GB(여유 약 540MB), GPU 없음 — 앱 내 Agent에게 직접 질의한 결과'
+    detail: 'Agent 앱 내장 실행 환경: Intel Xeon Platinum 8488C 2코어, RAM 약 1.45GB(여유 약 540MB), GPU 없음 — 앱 내 Agent에게 직접 질의한 결과. 2026-12-05 피클 채팅으로 Drive 마운트 · SKILL.md 주입 · 삭제/복구 실습 실측 (개인정보가 담긴 OAuth URL 부분은 잘라냄)'
   },
   LOGOS: {
     title: '서비스 로고 출처 (App Store 공식 아이콘 · OpenAI dots 발표 이미지)',
@@ -379,10 +379,10 @@ const SOURCES = {
 const CHAPTERS = [
   { name: '오프닝', start: 0, accent: G.blue, fill: G.lightBlue },
   { name: '무료 집 짓기', start: 7, accent: G.blue, fill: G.lightBlue },
-  { name: 'SKILL.md', start: 14, accent: G.green, fill: G.lightGreen },
-  { name: '안전·복구', start: 18, accent: G.orange, fill: G.lightYellow },
-  { name: '미니 Agent', start: 22, accent: G.red, fill: G.lightRed },
-  { name: '마무리', start: 25, accent: G.mediumBlue, fill: G.lightBlue }
+  { name: 'SKILL.md', start: 15, accent: G.green, fill: G.lightGreen },
+  { name: '안전·복구', start: 19, accent: G.orange, fill: G.lightYellow },
+  { name: '미니 Agent', start: 24, accent: G.red, fill: G.lightRed },
+  { name: '마무리', start: 27, accent: G.mediumBlue, fill: G.lightBlue }
 ];
 
 const SVG_DEFS = `
@@ -447,7 +447,7 @@ const SLIDES = [
     layout: 'standard',
     section: '00 · 오프닝',
     title: '자는 사이에 Agent가 rm -rf / 을 치면 어떡하지?',
-    seconds: 120,
+    seconds: 90,
     refs: ['REPO'],
     notes: [
       '최근 AI Agent에게 모든 파일 읽고 쓰기 권한을 주면서 야간 작업이나 대량 리팩터링을 맡기는 경우가 늘고 있습니다.',
@@ -483,7 +483,7 @@ const SLIDES = [
     layout: 'standard',
     section: '00 · 오프닝',
     title: '로컬 샌드박스 vs Google Colab 집 비교',
-    seconds: 120,
+    seconds: 90,
     refs: ['CLI', 'DRIVE'],
     notes: [
       '로컬 전체 권한, 로컬 샌드박스 승인, Docker 볼륨 마운트, 그리고 오늘 만들 Google Colab + Drive 조합을 4가지 축으로 비교해 봅니다.',
@@ -667,7 +667,7 @@ const SLIDES = [
     layout: 'standard',
     section: '00 · 오프닝',
     title: '왜 Google Drive 연동인가? 저절로 동기화되는 안전한 작업 창고',
-    seconds: 150,
+    seconds: 120,
     refs: ['DRIVE', 'AUTO'],
     notes: [
       'Colab VM의 /content는 런타임이 끝나면 통째로 사라지는 임시 공간입니다. 원격 서버에서 만든 결과물을 매번 colab download로 끌어오는 것도 번거롭습니다.',
@@ -724,7 +724,7 @@ const SLIDES = [
     layout: 'standard',
     section: '00 · 오프닝',
     title: '전체 아키텍처: 로컬·클라우드 PC는 지휘소, 작업은 Colab 집에서',
-    seconds: 150,
+    seconds: 120,
     refs: ['CLI', 'DRIVE', 'REPO', 'LOGOS'],
     notes: [
       '오늘 구축할 전체 구조입니다. 왼쪽 지휘소는 내 컴퓨터(LOCAL PC)의 터미널 Agent·Mini Python Agent일 수도 있고, 피클·Muse·Dots처럼 서비스 회사의 클라우드 컴퓨터(CLOUD PC)에서 도는 Personal Agent 앱일 수도 있습니다.',
@@ -962,6 +962,39 @@ skills/colab-agent-house/SKILL.md 를 읽고 앞으로 이 규칙대로 일해�
             <p style="font-size:18px">앱 컨테이너가 재시작되면 설치·토큰이 사라질 수 있습니다. 그땐 [1]~[3]을 다시 보내면 끝</p>
           </div>
         </div>
+      </div>`
+  },
+  {
+    id: 'cloud-setup-real',
+    layout: 'standard',
+    section: '01-A · Cloud PC 집 짓기',
+    title: '1-A 실제 화면: 피클 채팅만으로 Colab 집 짓기',
+    seconds: 120,
+    refs: ['PICKLE'],
+    notes: [
+      '2026년 12월 5일 실제로 피클에게 시켜 본 화면입니다. 왼쪽부터 Agent가 Drive 승인 URL을 채팅으로 보내고, 제가 휴대폰에서 허용한 뒤 "허용했어" 한 마디를 보내자 마운트와 실습 파일 생성까지 끝냈습니다.',
+      '마지막으로 SKILL.md를 읽히자 무거운 작업은 colab exec로, 작업 범위는 sandbox와 colab-agent-house로 한정한다는 규칙을 스스로 요약해 줍니다. 터미널을 한 번도 열지 않았습니다.'
+    ],
+    render: () => `
+      <div class="reveal" style="--d:80;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;align-items:start">
+          <figure style="margin:0;display:flex;flex-direction:column;gap:12px;min-width:0">
+            <div class="card-tag" style="margin:0;color:var(--orange)">STEP 4 · 🤖 → 🙋</div>
+            <img src="assets/pickle-drive-url.jpg" alt="피클이 Google Drive 마운트를 위해 승인 링크를 채팅으로 보내는 화면" style="width:100%;max-height:500px;object-fit:cover;object-position:top;border-radius:18px;border:2px solid var(--black);background:#000">
+            <figcaption style="font-size:19px;line-height:1.45;word-break:keep-all">Agent가 <b>Drive 승인 URL</b>을 채팅으로 전달 → 휴대폰에서 바로 열어 허용</figcaption>
+          </figure>
+          <figure style="margin:0;display:flex;flex-direction:column;gap:12px;min-width:0">
+            <div class="card-tag" style="margin:0;color:var(--green)">STEP 4 · 🙋 → 🤖</div>
+            <img src="assets/pickle-drive-mounted.jpg" alt="허용했다고 답하자 피클이 Drive 마운트와 실습 파일 생성을 완료했다고 알리는 화면" style="width:100%;max-height:500px;object-fit:cover;object-position:top;border-radius:18px;border:2px solid var(--black);background:#000">
+            <figcaption style="font-size:19px;line-height:1.45;word-break:keep-all"><b>"허용했어"</b> 한 마디로 마운트 완료 + sandbox · Drive 실습 파일까지 생성</figcaption>
+          </figure>
+          <figure style="margin:0;display:flex;flex-direction:column;gap:12px;min-width:0">
+            <div class="card-tag" style="margin:0;color:var(--blue)">STEP 5 · 🤖 Agent</div>
+            <img src="assets/pickle-skill.jpg" alt="SKILL.md를 읽으라고 지시하자 피클이 집 규칙을 요약해 답하는 화면" style="width:100%;max-height:500px;object-fit:cover;object-position:top;border-radius:18px;border:2px solid var(--black);background:#000">
+            <figcaption style="font-size:19px;line-height:1.45;word-break:keep-all"><b>SKILL.md</b>를 읽히자 집 규칙을 스스로 요약: 무거운 작업은 <code>colab exec</code>, 범위는 전용 폴더만</figcaption>
+          </figure>
+      </div>
+      <div class="callout green reveal" style="--d:200;font-size:21px">
+        <b>터미널을 한 번도 열지 않았습니다.</b> 사람은 휴대폰에서 승인 2번, Agent는 Cloud PC에서 설치 · 로그인 · 마운트 · 규칙 학습까지. <small style="opacity:.75">(2026-12-05 피클 실측 화면)</small>
       </div>`
   },
   {
@@ -1335,7 +1368,7 @@ PY</pre>
     layout: 'standard',
     section: '03 · 안전성 & 복구',
     title: 'Lab B & C: Drive 휴지통 30일 복구 & 버전 관리 복원',
-    seconds: 270,
+    seconds: 240,
     refs: ['DRIVE', 'REPO'],
     notes: [
       '이번에는 영구 저장소인 Google Drive 작업실 내부에서 사고를 내 봅니다. Lab B에서는 drafts 폴더를 삭제한 뒤 drive.google.com/drive/trash에서 원클릭 복원을 확인합니다.',
@@ -1349,7 +1382,7 @@ PY</pre>
           <text x="46" y="42" font-size="22" font-weight="800" fill="${G.green}">Lab B · 삭제 사고 → 휴지통(Trash) 30일 원클릭 복원</text>
           <rect x="46" y="66" width="370" height="114" rx="8" fill="${G.lightRed}" stroke="${G.red}" stroke-width="2"/>
           <text x="231" y="110" font-size="22" font-weight="800" class="mono" text-anchor="middle">shutil.rmtree(.../drafts)</text>
-          <text x="231" y="146" font-size="19" text-anchor="middle">+ os.sync() 로 폴더 삭제</text>
+          <text x="231" y="146" font-size="19" text-anchor="middle">Drive 웹에서 보인 뒤 폴더 삭제</text>
 
           <path d="M416 123 L526 123" fill="none" stroke="${G.black}" stroke-width="2.5" marker-end="url(#arr-ink)"/>
 
@@ -1384,6 +1417,49 @@ PY</pre>
           <text x="1387" y="332" font-size="23" font-weight="800" text-anchor="middle">✓ v1 다운로드 또는 현재 버전 삭제</text>
           <text x="1387" y="368" font-size="19" text-anchor="middle">+ 중요 코드·문서는 git commit 병행 시 이중 백업</text>
         </svg>
+      </div>`
+  },
+  {
+    id: 'cloud-recovery-real',
+    layout: 'standard',
+    section: '03 · 안전성 & 복구',
+    title: 'Cloud Agent로 복구 실습: 동기화 전에 지우면 휴지통에 안 남는다',
+    seconds: 120,
+    refs: ['PICKLE', 'DRIVE'],
+    notes: [
+      '같은 복구 실습을 피클에게 채팅으로 시켜 봤습니다. idea_3.txt를 만들고 os.sync() 후 3초 만에 지우게 했더니, Drive 휴지통에서 이 파일을 찾을 수 없었습니다.',
+      'Drive 마운트는 VM 캐시에 먼저 쓰고 클라우드에는 비동기로 올립니다. 업로드 전에 지우면 Drive 입장에서는 존재한 적 없는 파일이라 휴지통에 갈 것도 없습니다. 그래서 draft3.txt를 만들고 3분 뒤에 지우게 했더니, 오른쪽처럼 휴지통에 정상적으로 들어갔습니다. 실습에서는 drive.google.com에서 파일이 보이는 걸 확인한 뒤 지우세요.'
+    ],
+    render: () => `
+      <div class="reveal" style="--d:80;display:grid;grid-template-columns:0.8fr 0.8fr 1.4fr;gap:26px;align-items:start">
+          <figure style="margin:0;display:flex;flex-direction:column;gap:10px;min-width:0">
+            <div class="card-tag" style="margin:0;color:var(--red)">① 실패 · 3초 뒤 삭제</div>
+            <img src="assets/pickle-delete-3s.jpg" alt="피클이 idea_3.txt를 만들고 os.sync 후 3초 뒤 삭제했다고 보고하는 화면" style="width:100%;height:380px;object-fit:cover;object-position:top;border-radius:16px;border:2px solid var(--black);background:#fff">
+            <figcaption style="font-size:18.5px;line-height:1.45;word-break:keep-all"><code>os.sync()</code> 후 <b>3초 만에 삭제</b> → 휴지통에서 찾을 수 없음</figcaption>
+          </figure>
+          <figure style="margin:0;display:flex;flex-direction:column;gap:10px;min-width:0">
+            <div class="card-tag" style="margin:0;color:var(--orange)">② 재시도 · 3분 뒤 삭제</div>
+            <img src="assets/pickle-trash-restore.jpg" alt="피클이 draft3.txt를 만들고 3분 뒤 삭제하도록 예약했다고 답하는 화면" style="width:100%;height:380px;object-fit:cover;object-position:top;border-radius:16px;border:2px solid var(--black);background:#fff">
+            <figcaption style="font-size:18.5px;line-height:1.45;word-break:keep-all">업로드 시간을 주고 <b>3분 뒤 삭제</b>하도록 다시 지시</figcaption>
+          </figure>
+          <figure style="margin:0;display:flex;flex-direction:column;gap:10px;min-width:0">
+            <div class="card-tag" style="margin:0;color:var(--green)">③ 성공 · Drive 휴지통 확인</div>
+            <img src="assets/drive-trash-draft3.jpg" alt="Google Drive 휴지통에 draft3.txt가 들어가 있는 브라우저 화면" style="width:100%;height:380px;object-fit:contain;object-position:top;border-radius:16px;border:2px solid var(--black);background:#fff">
+            <figcaption style="font-size:18.5px;line-height:1.45;word-break:keep-all"><b>draft3.txt가 휴지통에 정상 보관</b> → 30일 내 우클릭 한 번으로 복원</figcaption>
+          </figure>
+      </div>
+      <div class="reveal" style="--d:200;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px">
+        <div class="card t-yellow" style="padding:16px 22px">
+          <div class="card-tag" style="margin-bottom:8px">WHY · 비동기 업로드</div>
+          <p style="font-size:18px">Drive 마운트는 VM 캐시에 먼저 쓰고 클라우드엔 비동기로 업로드. <code>os.sync()</code>도 업로드 완료를 보장하지 않음</p>
+        </div>
+        <div class="card t-green" style="padding:16px 22px">
+          <div class="card-tag" style="margin-bottom:8px">RULE · 실습 순서</div>
+          <p style="font-size:18px">생성 → <b>drive.google.com에서 보이는지 확인</b> → 삭제 → 1분 뒤 휴지통 확인</p>
+        </div>
+        <div class="callout red" style="font-size:18px;display:flex;align-items:center">
+          <span><b>안전망의 전제:</b> 휴지통 · 버전 관리는 <b>Drive에 올라간 파일</b>만 지켜 줍니다.</span>
+        </div>
       </div>`
   },
   {
@@ -1489,7 +1565,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     layout: 'standard',
     section: '04 · 미니 Python Agent',
     title: '프롬프트("부탁") vs 코드 가드레일("강제")',
-    seconds: 330,
+    seconds: 300,
     refs: ['REPO'],
     notes: [
       'mini-agent/colab_tools.py의 핵심 검문 코드입니다. 절대 경로 강제, posixpath.normpath 정규화, root + "/" 경계 일치, 그리고 루트 디렉터리 자체 삭제 금지의 4중 검사를 수행합니다.',
@@ -1544,7 +1620,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     layout: 'standard',
     section: '05 · 마무리',
     title: '오늘 가져가는 안전 공식 & 다음 확장 아이디어',
-    seconds: 180,
+    seconds: 150,
     refs: ['CLI', 'DRIVE', 'REPO'],
     notes: [
       '오늘 만든 안전 공식은 3가지 숫자로 요약됩니다. $0 무료 CPU 격리 VM, 30일 Google Drive 휴지통·버전 백업, 그리고 100% 코드 레벨 경로 가드레일입니다.',
@@ -1596,7 +1672,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     layout: 'qa',
     section: '05 · Q&A',
     title: 'Q & A',
-    seconds: 180,
+    seconds: 150,
     refs: ['CLI', 'AUTO', 'SKILL', 'REPO'],
     notes: [
       '75분 동안 함께해 주셔서 감사합니다! 실습 중 막힌 부분이나 실제 워크플로 적용 아이디어를 자유롭게 질문해 주세요.',

@@ -54,6 +54,14 @@ PY
 ### 시나리오
 이번에는 Agent가 영구 저장소인 `/content/drive/MyDrive/colab-agent-house/drafts` 폴더까지 실수로 삭제해 버렸습니다!
 
+### 0. 삭제 전: Drive 웹에서 `drafts`가 보이는지 먼저 확인
+
+브라우저에서 [Google Drive (`https://drive.google.com/drive/my-drive`)](https://drive.google.com/drive/my-drive)를 열고 `colab-agent-house/drafts` 폴더와 `idea_1.txt`, `idea_2.txt`가 **실제로 보이는지** 확인한 뒤에 다음 단계로 넘어갑니다. 파일을 방금 만들었다면 보통 수십 초 정도 걸립니다.
+
+> **왜 필요한가요?** Colab의 Drive 마운트는 파일을 VM 캐시에 먼저 쓰고 클라우드에는 **비동기로** 업로드합니다. `os.sync()`도 업로드 완료까지 보장하지는 않습니다. 업로드되기 전에 지우면 Drive 입장에서는 존재한 적 없는 파일이라 **휴지통에도 남지 않습니다.**
+> 2026-12-05 실측: 파일을 만들고 `os.sync()` 후 3초 만에 지웠을 때는 휴지통에서 찾을 수 없었고, 3분 뒤에 지웠을 때는 휴지통에 정상 보관됐습니다.
+> 휴지통 · 버전 관리는 **Drive에 올라간 파일만** 지켜 준다는 점을 기억하세요.
+
 ### 1. Drive 하위 폴더 삭제 실행
 
 ```bash
@@ -75,7 +83,8 @@ PY
 
 1. 브라우저에서 [Google Drive 휴지통 (`https://drive.google.com/drive/trash`)](https://drive.google.com/drive/trash)에 접속합니다(실습용 Google 계정으로 로그인).
 2. 방금 삭제된 `drafts` 폴더(또는 내부의 `idea_1.txt`, `idea_2.txt`)가 휴지통에 들어가 있는지 확인합니다.
-   - 동기화에 몇 초 걸릴 수 있으므로 안 보이면 5~10초 뒤 새로고침(`F5` / `Cmd+R`)하세요.
+   - 삭제가 반영되는 데 몇 초 걸릴 수 있으므로 안 보이면 30초~1분 뒤 새로고침(`F5` / `Cmd+R`)하세요.
+   - 그래도 없다면 0단계를 건너뛰어 업로드 전에 지워졌을 가능성이 큽니다. `scripts/setup_sandbox_files.py`로 파일을 다시 만들고, 웹에서 보인 뒤 다시 시도하세요.
 3. `drafts`를 우클릭하고 **복원(Restore)**을 클릭합니다.
 
 ### 3. Colab VM에서 복원 확인

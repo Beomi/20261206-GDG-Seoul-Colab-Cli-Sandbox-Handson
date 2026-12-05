@@ -586,14 +586,15 @@ const STEPS = [
         code: "colab exec -s agent-house <<'PY'\nimport os\nprint(\"Restored drafts:\", sorted(os.listdir(\"/content/drive/MyDrive/colab-agent-house/drafts\")))\nPY"
       }
     ],
-    expectTitle: '브라우저 복원 방법 (1과 2 사이에 실행)',
+    expectTitle: '순서 (브라우저 확인 포함)',
     expectList: [
-      '1) 브라우저에서 <b>https://drive.google.com/drive/trash</b> 에 접속합니다.',
-      '2) 삭제된 <code>drafts</code> 폴더가 보이면 우클릭 → <b>복원(Restore)</b>을 누릅니다. (안 보이면 5초 후 새로고침)',
+      '0) <b>TERMINAL 1 실행 전</b>: <b>https://drive.google.com/drive/my-drive</b> 에서 <code>colab-agent-house/drafts</code>가 실제로 보이는지 확인합니다. 업로드 전에 지우면 휴지통에 남지 않습니다!',
+      '1) TERMINAL 1 실행 후 <b>https://drive.google.com/drive/trash</b> 에 접속합니다.',
+      '2) 삭제된 <code>drafts</code> 폴더가 보이면 우클릭 → <b>복원(Restore)</b>을 누릅니다. (안 보이면 30초~1분 후 새로고침)',
       "3) TERMINAL 2를 실행해 <code>['idea_1.txt', 'idea_2.txt']</code>가 돌아왔는지 확인합니다!"
     ],
     tipTone: 'red',
-    tip: '<b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 17의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
+    tip: '<b>왜 웹에서 먼저 확인하나요?</b> Drive 마운트는 VM 캐시에 먼저 쓰고 클라우드엔 비동기로 올립니다. <code>os.sync()</code> 후 3초 만에 지운 파일은 휴지통에 없었고, 3분 뒤 지운 파일은 정상 보관됐습니다(2026-12-05 실측). <b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 17의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
   },
   {
     id: 'step-11',

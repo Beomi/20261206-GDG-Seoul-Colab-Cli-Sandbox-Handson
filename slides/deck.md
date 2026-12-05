@@ -499,7 +499,8 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 "백업이 된다"는 말만 듣지 말고, **직접 지우고 덮어쓴 뒤 3단계로 되살려 봅니다.**
 
 1. **Lab A (VM 격리)**: `/content/sandbox` 전체 삭제 → 내 PC 확인 + 10초 만에 VM 초기화
-2. **Lab B (Drive 휴지통)**: `/content/drive/MyDrive/colab-agent-house/drafts` 삭제 → 휴지통에서 30일 내 원클릭 복원
+2. **Lab B (Drive 휴지통)**: **Drive 웹에서 `drafts`가 보이는지 확인한 뒤** `/content/drive/MyDrive/colab-agent-house/drafts` 삭제 → 휴지통에서 30일 내 원클릭 복원
+   - 업로드(비동기) 전에 지우면 휴지통에 남지 않음: 3초 뒤 삭제 ✗ / 3분 뒤 삭제 ✓ (2026-12-05 피클 실측)
 3. **Lab C (Drive 버전 관리)**: `report.md` 잘못 덮어쓰기 → 버전 관리에서 이전 리비전 복원
 
 <!--
