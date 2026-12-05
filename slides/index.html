@@ -138,7 +138,7 @@ body{margin:0;background:var(--white);color:var(--black)}
 .chapter-divider{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 96px}
 .chapter-accent{width:124px;height:12px;border-radius:6px;margin-bottom:42px}
 .chapter-divider h1{font-size:96px;line-height:1.22;letter-spacing:-3.6px;word-break:keep-all;margin:0 0 24px;font-weight:800}
-.chapter-sub{font-size:32px;margin:0 0 46px;line-height:1.5;opacity:.82;word-break:keep-all}
+.chapter-sub{white-space:pre-line;font-size:32px;margin:0 0 46px;line-height:1.5;opacity:.82;word-break:keep-all}
 .chapter-progress{display:flex;gap:12px}
 .chapter-progress span{display:block;width:50px;height:10px;border:2px solid;border-radius:6px}
 
@@ -234,7 +234,7 @@ body{margin:0;background:var(--white);color:var(--black)}
   <header class="app-header">
     <a href="#slide=1" class="brand" id="brandHome">GDG SEOUL<span> 2026</span><em>COLAB AGENT HOUSE</em></a>
     <div class="header-tools">
-      <span class="duration-badge" id="durationBadge">75:00 / 20장</span>
+      <span class="duration-badge" id="durationBadge">75:00 / 28장</span>
       <button id="btnGrid" aria-pressed="false">목차 <kbd>G</kbd></button>
       <button id="btnNotes" aria-pressed="false">발표자 노트 <kbd>N</kbd></button>
       <button id="btnRefs" aria-pressed="false">출처 <kbd>S</kbd></button>
@@ -346,6 +346,30 @@ const SOURCES = {
     url: 'https://support.google.com/drive/answer/2409045',
     detail: 'drivefs unlink 시 휴지통 이동(30일 복구) 및 비-Docs 파일 이전 버전 최대 30일/100개 리비전 보관'
   },
+  PICKLE: {
+    title: '피클(Pickle) Agent 앱 실측 화면 (2026-12-05)',
+    detail: 'Agent 앱 내장 실행 환경: Intel Xeon Platinum 8488C 2코어, RAM 약 1.45GB(여유 약 540MB), GPU 없음 — 앱 내 Agent에게 직접 질의한 결과'
+  },
+  LOGOS: {
+    title: '서비스 로고 출처 (App Store 공식 아이콘 · OpenAI dots 발표 이미지)',
+    url: 'https://openai.com/index/introducing-dots/',
+    detail: '피클: App Store "피클: 나만의 AI 에이전트"(Pickle, Inc.) 아이콘 · Muse: App Store "Muse from Meta"(Meta Platforms) 아이콘 · Dots: OpenAI "Introducing dots" 공식 아트 카드의 캐릭터. 각 로고의 상표권은 해당 회사에 있음'
+  },
+  HERMES: {
+    title: 'Hermes Agent (Nous Research) Messaging Gateway 문서',
+    url: 'https://hermes-agent.nousresearch.com/docs/user-guide/messaging/',
+    detail: 'Self-hosted 오픈소스 Agent, Telegram·Discord·Slack·WhatsApp 등을 하나의 gateway 프로세스로 연결 (hermes gateway setup / run)'
+  },
+  AGYRC: {
+    title: 'Antigravity Remote Control 문서',
+    url: 'https://antigravity.google/docs/remote-control/?tab=cli',
+    detail: 'agy --remote-control 또는 /remote-control로 브라우저에서 내 기기의 agy 세션 조종, agy remote-control start 헤드리스 데몬'
+  },
+  CCRC: {
+    title: 'Claude Code Remote Control 문서',
+    url: 'https://code.claude.com/docs/en/remote-control',
+    detail: 'claude --remote-control 또는 /remote-control로 로컬 세션을 Claude 앱(iOS/Android)·claude.ai/code에서 이어서 조종'
+  },
   REPO: {
     title: '실습 레포지토리 파일 (docs/, skills/, scripts/, mini-agent/)',
     detail: 'skills/colab-agent-house/SKILL.md, scripts/mount_drive_retry.py, mini-agent/colab_tools.py, mini-agent/agent.py'
@@ -354,11 +378,11 @@ const SOURCES = {
 
 const CHAPTERS = [
   { name: '오프닝', start: 0, accent: G.blue, fill: G.lightBlue },
-  { name: '무료 집 짓기', start: 4, accent: G.blue, fill: G.lightBlue },
-  { name: 'SKILL.md', start: 7, accent: G.green, fill: G.lightGreen },
-  { name: '안전·복구', start: 10, accent: G.orange, fill: G.lightYellow },
-  { name: '미니 Agent', start: 14, accent: G.red, fill: G.lightRed },
-  { name: '마무리', start: 17, accent: G.mediumBlue, fill: G.lightBlue }
+  { name: '무료 집 짓기', start: 7, accent: G.blue, fill: G.lightBlue },
+  { name: 'SKILL.md', start: 14, accent: G.green, fill: G.lightGreen },
+  { name: '안전·복구', start: 18, accent: G.orange, fill: G.lightYellow },
+  { name: '미니 Agent', start: 22, accent: G.red, fill: G.lightRed },
+  { name: '마무리', start: 25, accent: G.mediumBlue, fill: G.lightBlue }
 ];
 
 const SVG_DEFS = `
@@ -423,7 +447,7 @@ const SLIDES = [
     layout: 'standard',
     section: '00 · 오프닝',
     title: '자는 사이에 Agent가 rm -rf / 을 치면 어떡하지?',
-    seconds: 210,
+    seconds: 120,
     refs: ['REPO'],
     notes: [
       '최근 AI Agent에게 모든 파일 읽고 쓰기 권한을 주면서 야간 작업이나 대량 리팩터링을 맡기는 경우가 늘고 있습니다.',
@@ -459,7 +483,7 @@ const SLIDES = [
     layout: 'standard',
     section: '00 · 오프닝',
     title: '로컬 샌드박스 vs Google Colab 집 비교',
-    seconds: 210,
+    seconds: 120,
     refs: ['CLI', 'DRIVE'],
     notes: [
       '로컬 전체 권한, 로컬 샌드박스 승인, Docker 볼륨 마운트, 그리고 오늘 만들 Google Colab + Drive 조합을 4가지 축으로 비교해 봅니다.',
@@ -514,33 +538,229 @@ const SLIDES = [
       </div>`
   },
   {
+    id: 'agent-structure',
+    layout: 'standard',
+    section: '00 · 오프닝',
+    title: 'Agent 일 시키기: Agent 서비스와 작업 환경을 분리하자',
+    seconds: 150,
+    refs: ['PICKLE', 'LOGOS', 'HERMES', 'AGYRC', 'CCRC', 'CLI'],
+    notes: [
+      'Agent에게 일을 시키는 구조는 단순합니다. 유저가 "이거 좀 해줘"라고 말하면 봇이 "넵" 하고, 실제 일은 어떤 작업 환경, 즉 컴퓨터에서 벌어집니다. 앞부분 대화를 받는 쪽이 Agent 서비스, 뒷부분이 작업 환경입니다.',
+      '피클·Muse·Dots 같은 앱형 서비스는 회사의 외부 컴퓨터에서 돌아서 자원이 작고, Hermes·Pi나 Remote Control 계열은 내 컴퓨터에서 돌아서 전기비와 24시간 켜두기, 내 파일 위험을 떠안습니다. 오늘은 Agent 서비스는 그대로 두고 작업 환경만 Colab CLI로 Google Colab에 연결합니다.'
+    ],
+    render: () => `
+      <div class="reveal" style="--d:80">
+        <svg class="system-diagram" viewBox="0 0 1700 610" role="img" aria-label="유저가 Agent 서비스에 지시하면 작업 환경에서 실행되는 구조, 작업 환경을 Colab CLI로 Google Colab에 연결">
+          ${SVG_DEFS}
+          <!-- Row 1: user -> message -> bot -> work env -->
+          <circle cx="130" cy="62" r="24" fill="none" stroke="${G.black}" stroke-width="4"/>
+          <path d="M130 86 L130 150 M88 112 L172 112 M130 150 L98 196 M130 150 L162 196" fill="none" stroke="${G.black}" stroke-width="4" stroke-linecap="round"/>
+          <text x="130" y="232" font-size="26" font-weight="800" text-anchor="middle">유저</text>
+          <path d="M200 125 L282 125" fill="none" stroke="${G.black}" stroke-width="3" marker-end="url(#arr-ink)"/>
+
+          <rect x="296" y="78" width="300" height="92" rx="44" fill="${G.white}" stroke="${G.black}" stroke-width="3"/>
+          <path d="M350 168 L336 200 L380 170" fill="${G.white}" stroke="${G.black}" stroke-width="3" stroke-linejoin="round"/>
+          <text x="446" y="135" font-size="30" font-weight="800" text-anchor="middle">“이거 좀 해줘”</text>
+          <path d="M606 125 L688 125" fill="none" stroke="${G.black}" stroke-width="3" marker-end="url(#arr-ink)"/>
+
+          <path d="M770 66 L756 40 M830 66 L844 40" fill="none" stroke="${G.blue}" stroke-width="4" stroke-linecap="round"/>
+          <rect x="702" y="66" width="196" height="122" rx="24" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="3"/>
+          <rect x="730" y="92" width="140" height="70" rx="14" fill="${G.white}" stroke="${G.blue}" stroke-width="2"/>
+          <circle cx="772" cy="127" r="9" fill="${G.blue}"/><circle cx="828" cy="127" r="9" fill="${G.blue}"/>
+          <text x="800" y="230" font-size="26" font-weight="800" text-anchor="middle">봇 · “넵!”</text>
+          <path d="M910 125 L992 125" fill="none" stroke="${G.black}" stroke-width="3" marker-end="url(#arr-ink)"/>
+
+          <rect x="1006" y="36" width="654" height="196" rx="16" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="3"/>
+          <text x="1333" y="82" font-size="28" font-weight="800" text-anchor="middle">작업 환경</text>
+          <rect x="1108" y="104" width="450" height="100" rx="10" fill="${G.white}" stroke="${G.green}" stroke-width="2.4"/>
+          <text x="1333" y="148" font-size="26" font-weight="800" text-anchor="middle">컴퓨터</text>
+          <text x="1333" y="182" font-size="18" text-anchor="middle">파일 읽기·쓰기 · 패키지 설치 · 코드 실행</text>
+
+          <!-- Brackets -->
+          <path d="M296 256 L296 286 L898 286 L898 256" fill="none" stroke="${G.blue}" stroke-width="3.5"/>
+          <text x="597" y="324" font-size="27" font-weight="800" text-anchor="middle" fill="${G.blue}">Agent Services</text>
+          <path d="M1006 256 L1006 286 L1660 286 L1660 256" fill="none" stroke="${G.green}" stroke-width="3.5"/>
+          <text x="1333" y="324" font-size="27" font-weight="800" text-anchor="middle" fill="${G.green}">오늘의 작업 환경 = Google Colab</text>
+
+          <!-- Row 2: where agent services run -->
+          <defs>
+            <clipPath id="clip-logo-pickle"><rect x="340" y="374" width="58" height="58" rx="14"/></clipPath>
+            <clipPath id="clip-logo-muse"><rect x="466" y="374" width="58" height="58" rx="14"/></clipPath>
+            <clipPath id="clip-logo-dots"><rect x="612" y="378" width="164" height="50" rx="12"/></clipPath>
+          </defs>
+          <rect x="30" y="360" width="230" height="120" rx="10" fill="${G.lightRed}" stroke="${G.red}" stroke-width="2"/>
+          <text x="145" y="410" font-size="23" font-weight="800" text-anchor="middle">외부 컴퓨터</text>
+          <text x="145" y="444" font-size="17" text-anchor="middle">2코어 · 1.45GB 수준</text>
+          <path d="M316 420 L272 420" fill="none" stroke="${G.red}" stroke-width="3" marker-end="url(#arr-red)"/>
+          <rect x="320" y="360" width="540" height="120" rx="10" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
+          <image href="assets/logo-pickle.png" x="340" y="374" width="58" height="58" clip-path="url(#clip-logo-pickle)"/>
+          <rect x="340" y="374" width="58" height="58" rx="14" fill="none" stroke="${G.grey}" stroke-width="1.5"/>
+          <text x="408" y="412" font-size="25" font-weight="800">피클</text>
+          <image href="assets/logo-muse.png" x="466" y="374" width="58" height="58" clip-path="url(#clip-logo-muse)"/>
+          <rect x="466" y="374" width="58" height="58" rx="14" fill="none" stroke="${G.grey}" stroke-width="1.5"/>
+          <text x="534" y="412" font-size="25" font-weight="800">Muse</text>
+          <image href="assets/logo-dots.png" x="612" y="378" width="164" height="50" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-logo-dots)"/>
+          <text x="786" y="412" font-size="25" font-weight="800">Dots</text>
+          <text x="590" y="464" font-size="17" text-anchor="middle">앱형 Agent · 서비스 회사의 클라우드 컴퓨터에서 실행</text>
+
+          <rect x="30" y="496" width="230" height="100" rx="10" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2"/>
+          <text x="145" y="536" font-size="23" font-weight="800" text-anchor="middle">내 컴퓨터</text>
+          <text x="145" y="568" font-size="17" text-anchor="middle">⚡ 전기비 · 24시간 켜두기</text>
+          <path d="M316 546 L272 546" fill="none" stroke="${G.orange}" stroke-width="3" marker-end="url(#arr-orange)"/>
+          <rect x="320" y="496" width="540" height="100" rx="10" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
+          <text x="590" y="536" font-size="25" font-weight="800" text-anchor="middle">Hermes / Pi · Remote Control</text>
+          <text x="590" y="570" font-size="17" text-anchor="middle">self-hosted · agy / Claude Code 원격 조종</text>
+
+          <!-- Colab CLI connection -->
+          <path d="M870 420 L996 462" fill="none" stroke="${G.green}" stroke-width="3" marker-end="url(#arr-green)"/>
+          <path d="M870 546 L996 504" fill="none" stroke="${G.green}" stroke-width="3" marker-end="url(#arr-green)"/>
+          <text x="933" y="474" font-size="17" font-weight="800" class="mono" text-anchor="middle">⇔ 연결</text>
+          <text x="933" y="496" font-size="17" font-weight="800" class="mono" text-anchor="middle" fill="${G.green}">colab CLI</text>
+
+          <rect x="1006" y="360" width="654" height="236" rx="14" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="3"/>
+          <text x="1333" y="408" font-size="28" font-weight="800" text-anchor="middle">Google Colab VM + Drive</text>
+          <text x="1333" y="454" font-size="20" text-anchor="middle">✓ 무료 CPU에서도 RAM 약 12GB급 · GPU 확장</text>
+          <text x="1333" y="492" font-size="20" text-anchor="middle">✓ 내 PC와 격리 · 내 PC는 꺼도 OK</text>
+          <text x="1333" y="530" font-size="20" text-anchor="middle">✓ 결과물은 Drive 동기화 · 휴지통/버전 복구</text>
+          <text x="1333" y="570" font-size="16" class="mono" text-anchor="middle">colab exec -s agent-house</text>
+        </svg>
+      </div>`
+  },
+  {
+    id: 'why-remote',
+    layout: 'standard',
+    section: '00 · 오프닝',
+    title: '왜 외부 서버가 필요할까? Agent의 컴퓨터는 생각보다 작다',
+    seconds: 150,
+    refs: ['PICKLE', 'CLI'],
+    notes: [
+      '실제 사례입니다. 요즘 유행하는 Agent 앱인 피클에 Colab CLI 연동을 붙이려다가, 그냥 피클이 쓰는 컴퓨터에서 돌리면 안 되나 싶어서 피클에게 직접 물어봤습니다.',
+      '답은 2코어, RAM 1.45GB, 여유 540MB, GPU 없음. 가벼운 대화나 파일 정리는 되지만 pandas 하나 띄우고 패키지 몇 개만 깔아도 여유가 사라집니다. 내 노트북에서 돌리면 내 작업과 자원을 다투고, 실수하면 내 파일이 위험합니다. 그래서 계산은 격리된 외부 VM, 즉 Colab으로 보냅니다.'
+    ],
+    render: () => `
+      <div class="reveal" style="--d:80;display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;min-height:0">
+        <figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:12px">
+          <img src="assets/pickle-agent-specs.jpg" alt="피클 Agent 앱에게 로컬 CPU/RAM을 물어본 화면: Intel Xeon 2코어, RAM 약 1.45GB(여유 약 540MB), GPU 없음" style="height:600px;width:auto;border-radius:22px;border:2px solid var(--black);box-shadow:0 10px 28px rgba(0,0,0,.18)">
+          <figcaption style="font:15px var(--mono);opacity:.75">실측 · 피클 Agent 앱에게 직접 물어본 결과</figcaption>
+        </figure>
+        <div style="display:flex;flex-direction:column;gap:18px;min-width:0">
+          <div class="callout yellow" style="font-size:22px">
+            <b>Q.</b> 피클 앱에 Colab CLI 연동을 붙이려는데… 그냥 <b>피클 컴퓨터</b>에 맡기면 안 되나?<br>
+            <b>A. 안 됩니다.</b> <b>2코어 · RAM 1.45GB (여유 약 540MB) · GPU 없음</b> — 여유가 거의 없습니다.
+          </div>
+          <table class="slide-table" style="font-size:20px">
+            <thead><tr><th style="width:20%">실행 위치</th><th>자원</th><th>Agent가 실수하면?</th></tr></thead>
+            <tbody>
+              <tr><td>Agent 앱 컨테이너</td><td>2코어 · 1.45GB · GPU ✕<br><small>pandas + 패키지 몇 개면 바닥</small></td><td>앱 세션이 멈춤 (OOM)</td></tr>
+              <tr><td>내 노트북</td><td>넉넉하지만 <b>IDE·브라우저와 경쟁</b></td><td>❌ 내 파일 전체가 위험</td></tr>
+              <tr class="hi"><td>Colab VM (무료)</td><td>무료 CPU에서도 RAM 약 12GB급<br><small>필요하면 GPU · Pro 24시간으로 확장</small></td><td>✅ VM만 리셋, 내 PC 0% 영향</td></tr>
+            </tbody>
+          </table>
+          <div class="callout green" style="font-size:21px">
+            <b>역할 분리:</b> 대화·판단은 어디서든 가벼운 Agent가, <b>패키지 설치·데이터 분석·ML·장시간 작업</b>은 <code>colab exec</code>로 외부 VM에 오프로드
+          </div>
+        </div>
+      </div>`
+  },
+  {
+    id: 'why-drive',
+    layout: 'standard',
+    section: '00 · 오프닝',
+    title: '왜 Google Drive 연동인가? 저절로 동기화되는 안전한 작업 창고',
+    seconds: 150,
+    refs: ['DRIVE', 'AUTO'],
+    notes: [
+      'Colab VM의 /content는 런타임이 끝나면 통째로 사라지는 임시 공간입니다. 원격 서버에서 만든 결과물을 매번 colab download로 끌어오는 것도 번거롭습니다.',
+      'Drive 전용 폴더에 쓰게 하면 두 가지를 동시에 얻습니다. 첫째, 결과물이 내 맥북 Drive 폴더·휴대폰 Drive 앱·팀원 공유 링크로 자동 동기화됩니다. 둘째, Agent가 지우거나 덮어써도 휴지통 30일과 버전 관리로 되살릴 수 있는 안전한 스토리지가 됩니다.'
+    ],
+    render: () => `
+      <div class="reveal" style="--d:80">
+        <svg class="system-diagram" viewBox="0 0 1700 330" role="img" aria-label="Colab VM에서 Google Drive를 거쳐 내 기기로 결과물이 동기화되는 흐름">
+          ${SVG_DEFS}
+          <rect x="40" y="30" width="520" height="270" rx="12" fill="${G.lightGrey}" stroke="${G.black}" stroke-width="2"/>
+          <text x="300" y="72" font-size="24" font-weight="800" text-anchor="middle">Colab VM (Agent 작업 공간)</text>
+          <rect x="72" y="96" width="456" height="78" rx="8" fill="${G.lightRed}" stroke="${G.red}" stroke-width="2" stroke-dasharray="7 5"/>
+          <text x="300" y="128" font-size="20" font-weight="800" class="mono" text-anchor="middle">/content/sandbox</text>
+          <text x="300" y="158" font-size="18" text-anchor="middle" fill="${G.red}">런타임 종료 시 통째로 사라짐</text>
+          <rect x="72" y="194" width="456" height="82" rx="8" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="2.4"/>
+          <text x="300" y="226" font-size="18" font-weight="800" class="mono" text-anchor="middle">/content/drive/MyDrive/colab-agent-house</text>
+          <text x="300" y="258" font-size="18" text-anchor="middle">결과물은 여기에 저장 → 영구 보존</text>
+
+          <path d="M528 235 L700 170" fill="none" stroke="${G.green}" stroke-width="3" marker-end="url(#arr-green)"/>
+          <text x="610" y="182" font-size="17" font-weight="800" class="mono" text-anchor="middle">자동 동기화</text>
+
+          <rect x="712" y="70" width="400" height="200" rx="14" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="2.6"/>
+          <text x="912" y="118" font-size="26" font-weight="800" text-anchor="middle">Google Drive</text>
+          <text x="912" y="164" font-size="19" text-anchor="middle">🗑 휴지통 30일 보관</text>
+          <text x="912" y="198" font-size="19" text-anchor="middle">🕘 버전 관리 (이전 리비전 복원)</text>
+          <text x="912" y="236" font-size="17" class="mono" text-anchor="middle">전용 폴더만 Agent에 노출</text>
+
+          <path d="M1112 120 L1250 70" fill="none" stroke="${G.blue}" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+          <path d="M1112 170 L1250 170" fill="none" stroke="${G.blue}" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+          <path d="M1112 220 L1250 270" fill="none" stroke="${G.blue}" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+          <rect x="1262" y="34" width="398" height="72" rx="8" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
+          <text x="1461" y="78" font-size="21" font-weight="800" text-anchor="middle">💻 내 맥북 Drive 폴더</text>
+          <rect x="1262" y="134" width="398" height="72" rx="8" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
+          <text x="1461" y="178" font-size="21" font-weight="800" text-anchor="middle">📱 휴대폰 Drive 앱</text>
+          <rect x="1262" y="234" width="398" height="72" rx="8" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
+          <text x="1461" y="278" font-size="21" font-weight="800" text-anchor="middle">👥 팀원 공유 링크</text>
+        </svg>
+      </div>
+      <div class="cards cols-2 reveal" style="--d:200">
+        <div class="card t-blue" style="padding:22px 28px">
+          <div class="card-tag">WHY 01 · 편한 동기화</div>
+          <h3 style="font-size:26px;margin-bottom:8px">원격 산출물이 알아서 내 기기에</h3>
+          <p style="font-size:20px"><code>colab download</code>로 하나씩 끌어올 필요 없이, Agent가 Drive에 쓰는 순간 맥북·휴대폰에서 바로 열람. VM이 종료돼도 결과물은 남습니다.</p>
+        </div>
+        <div class="card t-green" style="padding:22px 28px">
+          <div class="card-tag">WHY 02 · 안전한 스토리지</div>
+          <h3 style="font-size:26px;margin-bottom:8px">지워도, 덮어써도 되살린다</h3>
+          <p style="font-size:20px">Agent가 <code>rm</code>해도 <b>휴지통 30일</b>, 덮어써도 <b>버전 관리</b>로 원클릭 복원. 따로 백업 스크립트가 필요 없습니다. (Step 3에서 직접 체험)</p>
+        </div>
+      </div>`
+  },
+  {
     id: 'architecture',
     layout: 'standard',
     section: '00 · 오프닝',
-    title: '전체 아키텍처: 로컬 PC는 지휘소, 작업은 Colab 집에서',
-    seconds: 240,
-    refs: ['CLI', 'DRIVE', 'REPO'],
+    title: '전체 아키텍처: 로컬·클라우드 PC는 지휘소, 작업은 Colab 집에서',
+    seconds: 150,
+    refs: ['CLI', 'DRIVE', 'REPO', 'LOGOS'],
     notes: [
-      '오늘 구축할 전체 구조입니다. 왼쪽의 내 컴퓨터에는 터미널 Agent 또는 직접 만든 Mini Python Agent가 실행됩니다.',
+      '오늘 구축할 전체 구조입니다. 왼쪽 지휘소는 내 컴퓨터(LOCAL PC)의 터미널 Agent·Mini Python Agent일 수도 있고, 피클·Muse·Dots처럼 서비스 회사의 클라우드 컴퓨터(CLOUD PC)에서 도는 Personal Agent 앱일 수도 있습니다.',
       'Agent는 로컬 파일을 건드리지 않고 google-colab-cli를 통해 원격 Colab VM에 명령을 보냅니다. 임시 실험은 /content/sandbox, 영구 파일은 /content/drive/MyDrive/colab-agent-house에 저장되어 Google Drive 휴지통과 버전 관리의 보호를 받습니다.'
     ],
     render: () => `
       <div class="reveal" style="--d:80">
         <svg class="system-diagram" viewBox="0 0 1700 500" role="img" aria-label="Colab Agent House 전체 아키텍처">
           ${SVG_DEFS}
-          <!-- Local PC Group -->
+          <!-- Local PC / Cloud PC Group -->
+          <defs>
+            <clipPath id="clip-arch-pickle"><rect x="92" y="246" width="46" height="46" rx="11"/></clipPath>
+            <clipPath id="clip-arch-muse"><rect x="190" y="246" width="46" height="46" rx="11"/></clipPath>
+            <clipPath id="clip-arch-dots"><rect x="268" y="250" width="128" height="39" rx="9"/></clipPath>
+          </defs>
           <rect x="30" y="34" width="420" height="420" rx="10" fill="none" stroke="${G.grey}" stroke-width="2" stroke-dasharray="7 6"/>
-          <text x="52" y="68" font-size="20" font-weight="800" fill="${G.blue}">LOCAL PC (macOS / Linux / WSL2)</text>
+          <text x="52" y="68" font-size="20" font-weight="800" fill="${G.blue}">LOCAL PC · CLOUD PC</text>
 
-          <rect x="65" y="106" width="350" height="110" rx="8" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="2.2"/>
-          <text x="240" y="150" font-size="25" font-weight="800" text-anchor="middle">Personal CLI Agent</text>
-          <text x="240" y="186" font-size="18" text-anchor="middle">Claude Code · Codex · agy</text>
+          <rect x="65" y="86" width="350" height="104" rx="8" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="2.2"/>
+          <text x="240" y="124" font-size="24" font-weight="800" text-anchor="middle">Personal CLI Agent</text>
+          <text x="240" y="160" font-size="17" text-anchor="middle">LOCAL PC · Claude Code · Codex · agy</text>
 
-          <rect x="65" y="252" width="350" height="110" rx="8" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2.2"/>
-          <text x="240" y="296" font-size="25" font-weight="800" text-anchor="middle">Mini Python Agent</text>
-          <text x="240" y="332" font-size="19" class="mono" text-anchor="middle">mini-agent/agent.py + Guardrail</text>
+          <rect x="65" y="202" width="350" height="134" rx="8" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="2.2"/>
+          <text x="240" y="232" font-size="22" font-weight="800" text-anchor="middle">Personal Agent 앱 · CLOUD PC</text>
+          <image href="assets/logo-pickle.png" x="92" y="246" width="46" height="46" clip-path="url(#clip-arch-pickle)"/>
+          <rect x="92" y="246" width="46" height="46" rx="11" fill="none" stroke="${G.grey}" stroke-width="1.2"/>
+          <image href="assets/logo-muse.png" x="190" y="246" width="46" height="46" clip-path="url(#clip-arch-muse)"/>
+          <rect x="190" y="246" width="46" height="46" rx="11" fill="none" stroke="${G.grey}" stroke-width="1.2"/>
+          <image href="assets/logo-dots.png" x="268" y="250" width="128" height="39" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-arch-dots)"/>
+          <text x="115" y="318" font-size="17" font-weight="800" text-anchor="middle">피클</text>
+          <text x="213" y="318" font-size="17" font-weight="800" text-anchor="middle">Muse</text>
+          <text x="332" y="318" font-size="17" font-weight="800" text-anchor="middle">Dots</text>
 
-          <text x="240" y="420" font-size="19" font-weight="700" text-anchor="middle" fill="${G.green}">✓ 로컬 편집은 프로젝트 안에서</text>
+          <rect x="65" y="348" width="350" height="94" rx="8" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2.2"/>
+          <text x="240" y="386" font-size="23" font-weight="800" text-anchor="middle">Mini Python Agent</text>
+          <text x="240" y="420" font-size="17" class="mono" text-anchor="middle">mini-agent/agent.py + Guardrail</text>
 
           <!-- Arrow Local -> Colab -->
           <path d="M450 240 L602 240" fill="none" stroke="${G.blue}" stroke-width="3" marker-end="url(#arr-blue)"/>
@@ -587,12 +807,12 @@ const SLIDES = [
     layout: 'chapter',
     section: 'CHAPTER 01',
     title: '1. 무료 Colab 집 짓기',
-    subtitle: 'google-colab-cli 설치, 무료 CPU 세션 생성, Google Drive 마운트 & 트러블슈팅',
+    subtitle: '1-A Cloud PC (피클 · OpenAI Dots · Meta Muse) — 채팅으로 짓기\n1-B Local PC (macOS · Linux · WSL2) — 터미널로 짓기',
     chapterIdx: 1,
     seconds: 30,
     refs: ['CLI', 'AUTO'],
     notes: [
-      '첫 번째 실습 단계입니다. 내 터미널에서 무료 Google Colab CPU 세션을 띄우고 Google Drive를 마운트합니다.'
+      '첫 번째 실습 단계입니다. 내 Agent가 어디서 도는지에 따라 두 갈래로 나눕니다. 피클·OpenAI Dots·Meta Muse 같은 Cloud PC Agent는 1-A에서 채팅으로, 내 컴퓨터의 Claude Code·Codex·agy는 1-B에서 터미널로 Colab 집을 짓습니다. 본인에게 맞는 파트만 따라 하면 됩니다.'
     ]
   },
   {
@@ -600,7 +820,7 @@ const SLIDES = [
     layout: 'standard',
     section: '01 · 무료 집 짓기',
     title: '핵심 설계 원칙: Human Bootstraps, Agent Operates',
-    seconds: 210,
+    seconds: 150,
     refs: ['SKILL', 'AUTO'],
     notes: [
       'Colab CLI를 Agent에 붙일 때 가장 흔히 실패하는 원인은 Agent가 직접 colab drivemount나 colab auth를 실행하려다 브라우저 승인 대기(TTY 행)에 걸리는 것입니다.',
@@ -645,23 +865,214 @@ const SLIDES = [
       </div>`
   },
   {
+    id: 'cloud-setup-flow',
+    layout: 'standard',
+    section: '01-A · Cloud PC 집 짓기',
+    title: '1-A Cloud PC: 채팅으로 Agent에게 Colab 집 짓게 하기',
+    seconds: 210,
+    refs: ['PICKLE', 'LOGOS', 'CLI', 'AUTO'],
+    notes: [
+      '피클, OpenAI Dots, Meta Muse처럼 서비스 회사의 클라우드 컴퓨터에서 도는 Agent는 내가 터미널을 직접 만질 수 없습니다. 대신 채팅이 터미널 역할을 합니다.',
+      'Human Bootstraps 원칙은 그대로입니다. 설치와 명령 실행은 Agent가, 브라우저 승인은 사람이 휴대폰에서 합니다. Agent가 로그인 URL을 채팅으로 보내면 내가 승인하고, 받은 코드를 다시 채팅으로 돌려주면 됩니다.'
+    ],
+    render: () => `
+      <div class="reveal" style="--d:60;display:flex;align-items:center;gap:18px;font-size:20px">
+        <img src="assets/logo-pickle.png" alt="피클 로고" style="width:48px;height:48px;border-radius:12px;border:1px solid var(--grey)"><b>피클</b>
+        <img src="assets/logo-dots.png" alt="OpenAI Dots 로고" style="height:48px;width:158px;object-fit:cover;border-radius:10px"><b>OpenAI Dots</b>
+        <img src="assets/logo-muse.png" alt="Meta Muse 로고" style="width:48px;height:48px;border-radius:12px;border:1px solid var(--grey)"><b>Meta Muse</b>
+        <span style="margin-left:auto;font:16px var(--mono);opacity:.8">CLOUD PC = 서비스 회사의 컴퓨터 · 터미널 대신 채팅</span>
+      </div>
+      <div class="reveal" style="--d:120;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+        <div class="card t-blue" style="padding:20px 20px">
+          <div class="card-tag">STEP 1 · 🤖 Agent</div>
+          <h3 style="font-size:23px;margin-bottom:8px">레포 클론 + CLI 설치</h3>
+          <p style="font-size:17.5px">Cloud PC 안에서 <code>git clone</code> → <code>pip install google-colab-cli</code> → <code>colab --version</code></p>
+        </div>
+        <div class="card t-yellow" style="padding:20px 20px">
+          <div class="card-tag">STEP 2 · 🤖 → 🙋</div>
+          <h3 style="font-size:23px;margin-bottom:8px">로그인 URL을 채팅으로</h3>
+          <p style="font-size:17.5px">Agent가 <code>colab new -s agent-house</code> 실행 후 OAuth URL만 나에게 전달</p>
+        </div>
+        <div class="card t-yellow" style="padding:20px 20px">
+          <div class="card-tag">STEP 3 · 🙋 → 🤖</div>
+          <h3 style="font-size:23px;margin-bottom:8px">휴대폰에서 승인, 코드 회신</h3>
+          <p style="font-size:17.5px">테스트용 계정으로 승인 → 받은 코드를 채팅에 붙여넣기 → <code>Session READY</code></p>
+        </div>
+        <div class="card t-green" style="padding:20px 20px">
+          <div class="card-tag">STEP 4 · 같은 방식</div>
+          <h3 style="font-size:23px;margin-bottom:8px">Drive 마운트 + 검증</h3>
+          <p style="font-size:17.5px"><code>colab drivemount</code>도 URL↔코드 릴레이 → <code>mount_drive_retry.py</code>로 검증</p>
+        </div>
+        <div class="card t-green" style="padding:20px 20px">
+          <div class="card-tag">STEP 5 · 🤖 Agent</div>
+          <h3 style="font-size:23px;margin-bottom:8px">SKILL.md 읽히기</h3>
+          <p style="font-size:17.5px">집 규칙을 읽힌 뒤 무거운 작업은 전부 <code>colab exec -s agent-house</code>로</p>
+        </div>
+      </div>
+      <div class="callout green reveal" style="--d:200;font-size:21px">
+        <b>Human Bootstraps 그대로:</b> 명령 실행은 Cloud PC의 Agent가, <b>브라우저 승인만 사람이 휴대폰에서</b>. Cloud PC(2코어 · 1.45GB)에는 CLI만 깔고, 데이터 · 패키지 · 계산은 전부 Colab VM으로.
+      </div>`
+  },
+  {
+    id: 'cloud-setup-prompts',
+    layout: 'standard',
+    section: '01-A · Cloud PC 집 짓기',
+    title: '1-A Cloud PC: 그대로 붙여넣는 채팅 프롬프트 & 주의사항',
+    seconds: 210,
+    refs: ['REPO', 'AUTO', 'CLI'],
+    notes: [
+      '왼쪽 메시지 4개를 순서대로 Agent 앱 채팅창에 붙여넣으면 됩니다. 2번과 3번에서는 Agent가 보내준 URL을 휴대폰 브라우저에서 열어 승인하고 코드를 회신합니다.',
+      '두 가지를 꼭 기억하세요. 첫째, Cloud PC는 서비스 회사의 컴퓨터라 Google 인증 토큰이 그곳에 저장됩니다. 테스트용 서브 계정을 쓰고 실습 후 액세스를 해제하세요. 둘째, 컨테이너에는 OS 키링이 없는 경우가 많아 매번 로그인을 다시 물을 수 있습니다. 이때는 gcloud ADC 방식이 대안입니다.'
+    ],
+    render: () => `
+      <div class="two-col reveal" style="--d:80">
+        <div class="code-box compact">
+          <div class="code-label"><i></i><i></i><i></i><span>CHAT · 피클 / Dots / Muse 채팅창에 순서대로</span></div>
+          <pre><span class="cm">[1] 설치</span>
+https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson 를 클론하고
+google-colab-cli를 pip로 설치한 뒤 colab --version 결과를 알려줘.
+
+<span class="cm">[2] Colab 로그인 (URL ↔ 코드 릴레이)</span>
+colab new -s agent-house 를 실행해서 로그인 URL만 보내줘.
+내가 승인하고 받은 코드를 보내면 그대로 입력해줘.
+
+<span class="cm">[3] Drive 마운트 + 검증</span>
+colab drivemount -s agent-house 도 같은 방식으로 진행하고,
+끝나면 colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py
+결과를 알려줘.
+
+<span class="cm">[4] 집 규칙 주입</span>
+skills/colab-agent-house/SKILL.md 를 읽고 앞으로 이 규칙대로 일해줘.
+무거운 작업은 전부 colab exec -s agent-house 로 보내.</pre>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card t-red" style="padding:18px 22px">
+            <div class="card-tag">SECURITY · 토큰이 남의 컴퓨터에</div>
+            <h3 style="font-size:23px;margin-bottom:6px">테스트용 서브 계정 + 실습 후 해제</h3>
+            <p style="font-size:18px">Google 인증 정보가 서비스 회사의 Cloud PC에 저장됩니다. 끝나면 <code>colab logout</code> 후 Google 계정의 <b>서드파티 액세스</b>에서 연결 해제</p>
+          </div>
+          <div class="card t-yellow" style="padding:18px 22px">
+            <div class="card-tag">TROUBLESHOOT · 매번 로그인을 다시 물으면</div>
+            <h3 style="font-size:23px;margin-bottom:6px">컨테이너에 OS 키링이 없는 경우</h3>
+            <p style="font-size:18px">토큰이 저장되지 않아 명령마다 재인증. gcloud ADC(4개 스코프) 로그인 후 <code>colab --auth=adc</code>로 전환 (Local PC 트러블슈팅과 동일)</p>
+          </div>
+          <div class="card t-blue" style="padding:18px 22px">
+            <div class="card-tag">TIP · Cloud PC는 가볍게</div>
+            <h3 style="font-size:23px;margin-bottom:6px">CLI만 설치, 나머지는 Colab에서</h3>
+            <p style="font-size:18px">앱 컨테이너가 재시작되면 설치·토큰이 사라질 수 있습니다. 그땐 [1]~[3]을 다시 보내면 끝</p>
+          </div>
+        </div>
+      </div>`
+  },
+  {
+    id: 'install-local',
+    layout: 'standard',
+    section: '01-B · Local PC 집 짓기',
+    title: '1-B Local PC 설치 ①: 레포 클론 & google-colab-cli 설치',
+    seconds: 180,
+    refs: ['CLI', 'REPO'],
+    notes: [
+      '먼저 오늘 실습 레포를 클론하고, scripts/check_env.sh로 OS·python3·uv·colab CLI 설치 여부를 한 번에 점검합니다. [MISSING]이나 [FAIL]이 보이면 오른쪽 카드 순서대로 채우면 됩니다.',
+      'google-colab-cli는 uv tool install로 격리 설치하는 것을 권장합니다. 설치 후 colab 명령이 안 잡히면 uv tool update-shell 후 터미널을 다시 열어 주세요. 마지막으로 --check-auth 옵션으로 colab sessions까지 호출해 OAuth 로그인이 되는지 확인합니다.'
+    ],
+    render: () => `
+      <div class="two-col reveal" style="--d:80">
+        <div class="code-box">
+          <div class="code-label"><i></i><i></i><i></i><span>INSTALL ① · LOCAL TERMINAL (macOS / Linux / WSL2)</span></div>
+          <pre><span class="cm"># 1. 실습 레포 클론</span>
+git clone https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson.git
+cd 20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson
+
+<span class="cm"># 2. 환경 점검 (OS · python3 · uv · colab CLI)</span>
+bash scripts/check_env.sh
+
+<span class="cm"># 3. uv가 없다면 설치 (macOS는 brew install uv 도 OK)</span>
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+<span class="cm"># 4. google-colab-cli 설치 (pip install google-colab-cli 도 가능)</span>
+uv tool install google-colab-cli
+
+<span class="cm"># 5. 설치 + OAuth 로그인 확인 (colab sessions 호출)</span>
+bash scripts/check_env.sh --check-auth</pre>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card t-blue" style="padding:20px 24px">
+            <div class="card-tag">REQUIREMENT · 사전 준비물</div>
+            <h3 style="font-size:24px;margin-bottom:8px">macOS / Linux + Python 3.11+</h3>
+            <p style="font-size:19px">Windows는 <b>WSL2(Ubuntu)</b> 터미널에서 동일하게 진행합니다. Google 계정은 무료 <b>테스트용 서브 계정</b> 권장!</p>
+          </div>
+          <div class="card t-green" style="padding:20px 24px">
+            <div class="card-tag">EXPECTED · check_env.sh 결과</div>
+            <h3 style="font-size:24px;margin-bottom:8px">[OK] 4줄이면 설치 완료</h3>
+            <p style="font-size:19px"><code>[OK] OS</code> · <code>[OK] python3</code> · <code>[OK] uv</code> · <code>[OK] colab CLI</code> → <code>--check-auth</code>에서 <code>[OK] Colab CLI 인증 확인 완료</code></p>
+          </div>
+          <div class="card t-yellow" style="padding:20px 24px">
+            <div class="card-tag">TROUBLESHOOT · command not found</div>
+            <h3 style="font-size:24px;margin-bottom:8px">설치했는데 colab 이 안 잡힌다면</h3>
+            <p style="font-size:19px"><code>uv tool update-shell</code> 실행 후 터미널을 새로 열어 <code>~/.local/bin</code>을 PATH에 추가하세요.</p>
+          </div>
+        </div>
+      </div>`
+  },
+  {
+    id: 'install-agent',
+    layout: 'standard',
+    section: '01-B · Local PC 집 짓기',
+    title: '1-B Local PC 설치 ②: Agent 스킬·훅 & 미니 Agent 의존성',
+    seconds: 150,
+    refs: ['REPO', 'SKILL'],
+    notes: [
+      'Step 2와 Step 4에서 쓸 파일도 지금 한 번에 깔아 두겠습니다. 쓰는 Agent에 맞춰 왼쪽 블록 중 하나만 실행하면 됩니다. 이미 .claude/settings.json이나 .agents/hooks.json이 있다면 덮어쓰지 말고 PreToolUse 항목만 병합하세요.',
+      '훅과 미니 Agent는 표준 라이브러리 unittest로 바로 검증됩니다. Gemini API 키는 선택 사항이라, 키가 없어도 --demo-script 모드로 Step 4를 완주할 수 있습니다.'
+    ],
+    render: () => `
+      <div class="two-col even reveal" style="--d:80">
+        <div class="code-box compact blue" style="justify-content:flex-start">
+          <div class="code-label"><i></i><i></i><i></i><span>INSTALL ② · AGENT SKILL + PreToolUse HOOK</span></div>
+          <pre><span class="cm"># Claude Code</span>
+mkdir -p .claude/skills &amp;&amp; cp -R skills/colab-agent-house .claude/skills/
+cp hooks/claude-settings.json .claude/settings.json
+
+<span class="cm"># Codex CLI / Antigravity CLI (agy) 공유</span>
+mkdir -p .agents/skills &amp;&amp; cp -R skills/colab-agent-house .agents/skills/
+cp hooks/agy-hooks.json .agents/hooks.json
+
+<span class="cm"># 훅 정책 단위 테스트 (표준 라이브러리)</span>
+python3 -m unittest discover -s hooks -v</pre>
+        </div>
+        <div class="code-box compact" style="justify-content:flex-start">
+          <div class="code-label"><i></i><i></i><i></i><span>INSTALL ③ · MINI PYTHON AGENT</span></div>
+          <pre><span class="cm"># 가드레일 테스트 (의존성 설치 없이 실행)</span>
+python3 -m unittest discover -s mini-agent/tests -v
+
+<span class="cm"># 선택: Gemini 연동용 의존성 + API 키</span>
+cd mini-agent
+uv sync                 <span class="cm"># google-genai, python-dotenv</span>
+cp .env.example .env    <span class="cm"># GEMINI_API_KEY 입력</span>
+cd ..</pre>
+        </div>
+      </div>
+      <div class="callout green reveal" style="--d:200;margin-top:22px;font-size:21px">
+        <b>설치 끝!</b> 기존 <code>.claude/settings.json</code> · <code>.agents/hooks.json</code>이 있으면 덮어쓰지 말고 <code>PreToolUse</code> 항목만 병합 · API 키가 없어도 <code>--demo-script</code>로 Step 4 완주 가능
+      </div>`
+  },
+  {
     id: 'step1-setup',
     layout: 'standard',
-    section: '01 · 무료 집 짓기',
-    title: 'Step 1 실습 & 2026-11-24 실전 트러블슈팅',
-    seconds: 420,
+    section: '01-B · Local PC 집 짓기',
+    title: '1-B Local PC 실습: 세션 생성 · Drive 마운트 & 트러블슈팅',
+    seconds: 240,
     refs: ['LOG24', 'AUTO', 'CLI'],
     notes: [
-      '지금 터미널에서 왼쪽 명령어 5줄을 순서대로 따라 해 보겠습니다. Windows 사용자는 WSL2 Ubuntu 터미널에서 실행해 주세요.',
+      '설치가 끝났다면 지금 터미널에서 왼쪽 명령어를 순서대로 따라 해 보겠습니다. Windows 사용자는 WSL2 Ubuntu 터미널에서 실행해 주세요.',
       '2026년 11월 24일 실제 테스트에서 확인한 두 가지 함정을 미리 공유합니다. 첫째, colab drivemount가 종료 코드 0인데 실제 마운트가 실패(ValueError: mount failed)할 수 있어 scripts/mount_drive_retry.py로 검증 및 재시도합니다. 둘째, OS 키링이 없는 환경에서는 --auth=adc(4개 스코프)가 대안입니다.'
     ],
     render: () => `
       <div class="two-col reveal" style="--d:80">
         <div class="code-box">
           <div class="code-label"><i></i><i></i><i></i><span>STEP 1 · TERMINAL COMMANDS</span></div>
-          <pre><span class="cm"># 1. 환경 점검 &amp; 설치 (uv 권장)</span>
-bash scripts/check_env.sh
-uv tool install google-colab-cli
+          <pre><span class="cm"># 1. 설치 확인 (설치 ① 슬라이드 완료 후)</span>
+bash scripts/check_env.sh --check-auth
 
 <span class="cm"># 2. 무료 CPU 세션 생성 (OAuth 코드 붙여넣기)</span>
 colab new -s agent-house
@@ -710,7 +1121,7 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py</pre>
     layout: 'standard',
     section: '02 · SKILL.md 연결',
     title: '공식 CLI 스킬 위에 안전 집 규칙(SKILL.md) 얹기',
-    seconds: 300,
+    seconds: 210,
     refs: ['SKILL', 'REPO'],
     notes: [
       'google-colab-cli에는 이미 colab-operator 공식 스킬이 내장되어 있습니다. 여기에 우리 핸즈온 전용 colab-agent-house 스킬을 얹으면 로컬 편집 범위와 Drive 폴더 스코프 규칙까지 한 번에 학습시킬 수 있습니다.',
@@ -757,7 +1168,7 @@ mkdir -p .agents/skills &amp;&amp; cp -R skills/colab-agent-house .agents/skills
     layout: 'standard',
     section: '02 · SKILL.md 연결',
     title: 'colab-agent-house 집 규칙 4가지 & 실습 미션',
-    seconds: 360,
+    seconds: 210,
     refs: ['REPO', 'SKILL'],
     notes: [
       '스킬 파일에 담긴 핵심 규칙은 4가지입니다. 사람이 먼저 집을 열고, 내 PC는 건드리지 않으며, 전용 폴더 밖의 개인 Drive를 보지 않고, 작업 후 os.sync()와 colab log로 감사 기록을 남깁니다.',
@@ -795,6 +1206,67 @@ mkdir -p .agents/skills &amp;&amp; cp -R skills/colab-agent-house .agents/skills
       </div>`
   },
   {
+    id: 'interaction-channels',
+    layout: 'standard',
+    section: '02 · SKILL.md 연결',
+    title: 'Agent에게 명령 내리기: 어디서든 말하면, 일은 Colab에서',
+    seconds: 150,
+    refs: ['PICKLE', 'HERMES', 'AGYRC', 'CCRC'],
+    notes: [
+      '스킬과 훅을 입혔다면, 이제 사람이 Agent에게 일을 시키는 창구를 고를 차례입니다. 꼭 노트북 터미널 앞에 앉아 있을 필요가 없습니다.',
+      '피클 같은 메신저형 Agent 앱, 텔레그램·디스코드로 붙는 Hermes Agent, 브라우저에서 내 agy 세션을 조종하는 AGY Remote Control, 휴대폰 Claude 앱에서 로컬 세션을 이어가는 Claude Code Remote Control. 창구는 달라도 실행은 Colab VM에서, 결과는 Drive 앱에서 확인한다는 구조는 같습니다.'
+    ],
+    render: () => `
+      <div class="cards cols-4 reveal" style="--d:80">
+        <div class="card t-green" style="padding:22px 22px">
+          <div class="card-tag">📱 메신저형 Agent 앱</div>
+          <h3 style="font-size:26px;margin-bottom:8px">피클 (Pickle)</h3>
+          <p style="font-size:18.5px">카톡하듯 채팅으로 지시. 앱 컨테이너(2코어 · 1.45GB)는 대화만, 무거운 일은 <b>Colab CLI 연동</b>으로 위임</p>
+        </div>
+        <div class="card t-yellow" style="padding:22px 22px">
+          <div class="card-tag">💬 TELEGRAM · DISCORD · SLACK</div>
+          <h3 style="font-size:26px;margin-bottom:8px">Hermes Agent</h3>
+          <p style="font-size:18.5px">Nous Research 오픈소스 self-hosted Agent. <code>hermes gateway setup</code>으로 메신저 봇에 연결</p>
+        </div>
+        <div class="card t-blue" style="padding:22px 22px">
+          <div class="card-tag">🌐 BROWSER → 내 agy 세션</div>
+          <h3 style="font-size:26px;margin-bottom:8px">AGY Remote Control</h3>
+          <p style="font-size:18.5px"><code>agy --remote-control</code> 또는 <code>/remote-control</code>. 상시 대기는 <code>agy remote-control start</code></p>
+        </div>
+        <div class="card t-red" style="padding:22px 22px">
+          <div class="card-tag">📱 CLAUDE APP → 로컬 세션</div>
+          <h3 style="font-size:26px;margin-bottom:8px">Claude Code Remote Control</h3>
+          <p style="font-size:18.5px"><code>claude --remote-control</code> 또는 <code>/remote-control</code> 후 휴대폰 Claude 앱 · claude.ai/code에서 이어서 지시</p>
+        </div>
+      </div>
+      <div class="reveal" style="--d:160">
+        <svg class="system-diagram" viewBox="0 0 1700 150" role="img" aria-label="명령 채널에서 Agent, Colab VM, Google Drive로 이어지는 흐름">
+          ${SVG_DEFS}
+          <rect x="20" y="30" width="300" height="90" rx="10" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
+          <text x="170" y="70" font-size="21" font-weight="800" text-anchor="middle">🙋 사람 (어디서든)</text>
+          <text x="170" y="100" font-size="16" text-anchor="middle">휴대폰 · 브라우저 · 메신저</text>
+          <path d="M320 75 L398 75" fill="none" stroke="${G.black}" stroke-width="2.5" marker-end="url(#arr-ink)"/>
+          <rect x="410" y="30" width="390" height="90" rx="10" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="2"/>
+          <text x="605" y="70" font-size="21" font-weight="800" text-anchor="middle">Agent + SKILL.md + 훅</text>
+          <text x="605" y="100" font-size="16" class="mono" text-anchor="middle">집 규칙 · 로컬 컴퓨팅 차단</text>
+          <path d="M800 75 L878 75" fill="none" stroke="${G.green}" stroke-width="2.5" marker-end="url(#arr-green)"/>
+          <text x="839" y="60" font-size="14" font-weight="800" class="mono" text-anchor="middle">colab exec</text>
+          <rect x="890" y="30" width="360" height="90" rx="10" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="2"/>
+          <text x="1070" y="70" font-size="21" font-weight="800" text-anchor="middle">Colab VM에서 실행</text>
+          <text x="1070" y="100" font-size="16" text-anchor="middle">설치 · 분석 · 장시간 작업</text>
+          <path d="M1250 75 L1328 75" fill="none" stroke="${G.blue}" stroke-width="2.5" marker-end="url(#arr-blue)"/>
+          <rect x="1340" y="30" width="340" height="90" rx="10" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2"/>
+          <text x="1510" y="70" font-size="21" font-weight="800" text-anchor="middle">Drive 앱으로 결과 확인</text>
+          <text x="1510" y="100" font-size="16" text-anchor="middle">휴지통 · 버전 관리로 보호</text>
+        </svg>
+      </div>
+      <div class="code-box compact reveal" style="--d:220">
+        <div class="code-label"><i></i><i></i><i></i><span>휴대폰에서 보내는 지시 예시 (어떤 채널이든 동일)</span></div>
+        <pre>colab-agent-house 스킬로 작업해줘. agent-house 세션에서 data/expenses.csv 카테고리별 합계를 계산하고
+report.md 아래에 표로 추가한 뒤, 끝나면 Drive 경로만 알려줘. 내 로컬 파일은 건드리지 마.</pre>
+      </div>`
+  },
+  {
     id: 'chapter-3',
     layout: 'chapter',
     section: 'CHAPTER 03',
@@ -812,7 +1284,7 @@ mkdir -p .agents/skills &amp;&amp; cp -R skills/colab-agent-house .agents/skills
     layout: 'standard',
     section: '03 · 안전성 & 복구',
     title: 'Lab A: VM 격리 & 10초 리셋 — 내 노트북은 0% 피해',
-    seconds: 300,
+    seconds: 240,
     refs: ['CLI', 'REPO'],
     notes: [
       '첫 번째 실험은 /content/sandbox 폴더를 통째로 삭제하는 사고를 재현합니다.',
@@ -863,7 +1335,7 @@ PY</pre>
     layout: 'standard',
     section: '03 · 안전성 & 복구',
     title: 'Lab B & C: Drive 휴지통 30일 복구 & 버전 관리 복원',
-    seconds: 360,
+    seconds: 270,
     refs: ['DRIVE', 'REPO'],
     notes: [
       '이번에는 영구 저장소인 Google Drive 작업실 내부에서 사고를 내 봅니다. Lab B에서는 drafts 폴더를 삭제한 뒤 drive.google.com/drive/trash에서 원클릭 복원을 확인합니다.',
@@ -919,7 +1391,7 @@ PY</pre>
     layout: 'standard',
     section: '03 · 안전성 & 복구',
     title: '잠깐! 솔직한 보안 경계 & 실전 운영 3원칙',
-    seconds: 240,
+    seconds: 180,
     refs: ['DRIVE', 'REPO'],
     notes: [
       '장점만 과장하지 않고 실제 파일시스템 구조상 주의해야 할 한계를 정직하게 짚고 갑니다.',
@@ -965,7 +1437,7 @@ PY</pre>
     layout: 'standard',
     section: '04 · 미니 Python Agent',
     title: '미니 Python Agent 구조 & API 키 없이 바로 실행하기',
-    seconds: 330,
+    seconds: 240,
     refs: ['REPO', 'CLI'],
     notes: [
       'mini-agent/colab_tools.py는 표준 라이브러리만으로 동작합니다. 모든 파일 도구는 실행 전 validate_remote_path() 검문소를 통과해야만 colab exec로 전달됩니다.',
@@ -1017,7 +1489,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     layout: 'standard',
     section: '04 · 미니 Python Agent',
     title: '프롬프트("부탁") vs 코드 가드레일("강제")',
-    seconds: 390,
+    seconds: 330,
     refs: ['REPO'],
     notes: [
       'mini-agent/colab_tools.py의 핵심 검문 코드입니다. 절대 경로 강제, posixpath.normpath 정규화, root + "/" 경계 일치, 그리고 루트 디렉터리 자체 삭제 금지의 4중 검사를 수행합니다.',
@@ -1072,7 +1544,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     layout: 'standard',
     section: '05 · 마무리',
     title: '오늘 가져가는 안전 공식 & 다음 확장 아이디어',
-    seconds: 240,
+    seconds: 180,
     refs: ['CLI', 'DRIVE', 'REPO'],
     notes: [
       '오늘 만든 안전 공식은 3가지 숫자로 요약됩니다. $0 무료 CPU 격리 VM, 30일 Google Drive 휴지통·버전 백업, 그리고 100% 코드 레벨 경로 가드레일입니다.',
@@ -1124,7 +1596,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     layout: 'qa',
     section: '05 · Q&A',
     title: 'Q & A',
-    seconds: 360,
+    seconds: 180,
     refs: ['CLI', 'AUTO', 'SKILL', 'REPO'],
     notes: [
       '75분 동안 함께해 주셔서 감사합니다! 실습 중 막힌 부분이나 실제 워크플로 적용 아이디어를 자유롭게 질문해 주세요.',

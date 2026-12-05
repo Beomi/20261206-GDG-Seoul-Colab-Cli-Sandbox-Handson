@@ -179,12 +179,66 @@ Pro나 TPU가 없어도 오늘 모든 단계(1~4)를 100% 완주할 수 있음�
 
 ---
 
+# Agent 일 시키기: Agent 서비스와 작업 환경을 분리하자
+
+```text
+유저 ──▶ "이거 좀 해줘" ──▶ 봇 "넵!" ──▶ [ 작업 환경 : 컴퓨터 ]
+         └──────── Agent Services ────────┘   └─ 오늘의 작업 환경 = Google Colab ─┘
+
+외부 컴퓨터 (2코어·1.45GB 수준)  ◀── 피클 / Muse / Dots          ─┐
+내 컴퓨터   (⚡ 전기비·24시간 켜두기) ◀── Hermes / Pi · Remote Control ─┴─⇔ colab CLI 연결 ─▶ Google Colab VM + Drive
+```
+
+![h:44](assets/logo-pickle.png) 피클 &nbsp; ![h:44](assets/logo-muse.png) Muse &nbsp; ![h:44](assets/logo-dots.png) Dots
+
+- Agent 서비스는 무엇이든 그대로 두고, **작업 환경만 Colab CLI로 Google Colab에 연결**
+- 외부 컴퓨터형은 자원이 작고, 내 컴퓨터형은 전기비·상시 가동·내 파일 위험을 떠안음
+
+---
+
+# 왜 외부 서버가 필요할까? Agent의 컴퓨터는 생각보다 작다
+
+![bg right:35% fit](assets/pickle-agent-specs.jpg)
+
+**Q.** 피클 앱에 Colab CLI 연동을 붙이려는데… 그냥 피클 컴퓨터에 맡기면 안 되나?
+**A. 안 됩니다.** 2코어 · RAM 1.45GB (여유 약 540MB) · GPU 없음 → 여유가 거의 없음
+
+| 실행 위치 | 자원 | Agent가 실수하면? |
+|-|-|-|
+| Agent 앱 컨테이너 | 2코어 · 1.45GB · GPU ✕ | 앱 세션 멈춤 (OOM) |
+| 내 노트북 | 넉넉하지만 IDE·브라우저와 경쟁 | ❌ 내 파일 전체 위험 |
+| **Colab VM (무료)** | **RAM 약 12GB급, GPU·Pro 24시간 확장** | ✅ VM만 리셋 |
+
+- 대화·판단은 가벼운 Agent가, **패키지 설치·데이터 분석·ML·장시간 작업**은 `colab exec`로 외부 VM에 오프로드
+
+<!--
+실측 사례: 피클 Agent 앱에게 직접 자원을 물어본 결과. 2코어/1.45GB로는 pandas 하나 띄우기도 빠듯합니다.
+-->
+
+---
+
+# 왜 Google Drive 연동인가? 저절로 동기화되는 안전한 작업 창고
+
+```text
+Colab VM                                   Google Drive              내 기기
+/content/sandbox  (런타임 종료 시 삭제)      휴지통 30일               💻 맥북 Drive 폴더
+/content/drive/MyDrive/colab-agent-house -> 버전 관리 (리비전 복원) -> 📱 휴대폰 Drive 앱
+                  (결과물 영구 보존)                                 👥 팀원 공유 링크
+```
+
+- **WHY 01 · 편한 동기화**: `colab download` 없이 Agent가 Drive에 쓰는 순간 맥북·휴대폰에서 바로 열람. VM이 종료돼도 결과물은 남음
+- **WHY 02 · 안전한 스토리지**: `rm`해도 휴지통 30일, 덮어써도 버전 관리로 원클릭 복원 (Step 3에서 직접 체험)
+
+---
+
 # 전체 아키텍처 한눈에 보기
 
 ```text
 +-------------------------------------------------------------------+
-| 내 컴퓨터 (macOS / Linux / WSL2)                                  |
-|  [범용 터미널 Agent]  또는  [직접 만든 Mini Python Agent]          |
+| LOCAL PC (macOS / Linux / WSL2)  ·  CLOUD PC (서비스 회사 서버)     |
+|  [Personal CLI Agent: Claude Code · Codex · agy]  (LOCAL PC)      |
+|  [Personal Agent 앱: 피클 · Muse · Dots]          (CLOUD PC)      |
+|  [직접 만든 Mini Python Agent]                    (LOCAL PC)      |
 |           |                                                       |
 |           +-----> colab CLI (HTTPS / WebSocket)                   |
 +-------------------------------------------------------------------+
@@ -245,16 +299,110 @@ Pro나 TPU가 없어도 오늘 모든 단계(1~4)를 100% 완주할 수 있음�
 
 ---
 
-# Step 1: `google-colab-cli` 설치 & 첫 무료 세션
+# 1. 무료 Colab 집 짓기 — 두 갈래
+
+- **1-A Cloud PC** (피클 · OpenAI Dots · Meta Muse): 서비스 회사의 컴퓨터에서 도는 Agent → **채팅으로** 짓기
+- **1-B Local PC** (macOS · Linux · WSL2): 내 컴퓨터의 Claude Code · Codex · agy → **터미널로** 짓기
+- 본인 Agent가 도는 곳에 맞는 파트만 따라 하면 됩니다. 원칙은 같습니다: **Human Bootstraps, Agent Operates**
+
+---
+
+# 1-A Cloud PC: 채팅으로 Agent에게 Colab 집 짓게 하기
+
+![h:40](assets/logo-pickle.png) 피클 &nbsp; ![h:40](assets/logo-dots.png) OpenAI Dots &nbsp; ![h:40](assets/logo-muse.png) Meta Muse
+
+| 단계 | 누가 | 내용 |
+|-|-|-|
+| 1 | 🤖 Agent | Cloud PC 안에서 `git clone` → `pip install google-colab-cli` → `colab --version` |
+| 2 | 🤖 → 🙋 | `colab new -s agent-house` 실행 후 OAuth URL만 채팅으로 전달 |
+| 3 | 🙋 → 🤖 | 휴대폰에서 테스트용 계정으로 승인 → 코드를 채팅에 회신 → `Session READY` |
+| 4 | 같은 방식 | `colab drivemount` URL↔코드 릴레이 → `mount_drive_retry.py`로 검증 |
+| 5 | 🤖 Agent | `SKILL.md`를 읽힌 뒤 무거운 작업은 전부 `colab exec -s agent-house`로 |
+
+- 명령 실행은 Cloud PC의 Agent가, **브라우저 승인만 사람이 휴대폰에서**. Cloud PC(2코어 · 1.45GB)에는 CLI만.
+
+---
+
+# 1-A Cloud PC: 그대로 붙여넣는 채팅 프롬프트 & 주의사항
+
+```text
+[1] https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson 를 클론하고
+    google-colab-cli를 pip로 설치한 뒤 colab --version 결과를 알려줘.
+[2] colab new -s agent-house 를 실행해서 로그인 URL만 보내줘.
+    내가 승인하고 받은 코드를 보내면 그대로 입력해줘.
+[3] colab drivemount -s agent-house 도 같은 방식으로 진행하고, 끝나면
+    colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py 결과를 알려줘.
+[4] skills/colab-agent-house/SKILL.md 를 읽고 앞으로 이 규칙대로 일해줘.
+    무거운 작업은 전부 colab exec -s agent-house 로 보내.
+```
+
+- **보안**: Google 인증 정보가 서비스 회사의 Cloud PC에 저장됨 → 테스트용 서브 계정, 끝나면 `colab logout` + Google 계정 서드파티 액세스 해제
+- **매번 로그인을 다시 물으면**: 컨테이너에 OS 키링 없음 → gcloud ADC(4개 스코프) 후 `colab --auth=adc`
+- **컨테이너 재시작 시** 설치·토큰이 사라질 수 있음 → [1]~[3] 다시 보내기
+
+---
+
+# 1-B Local PC 설치 ①: 레포 클론 & `google-colab-cli` 설치
 
 ```bash
-# 1. 환경 점검 (macOS / Linux / WSL2)
+# 1. 실습 레포 클론
+git clone https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson.git
+cd 20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson
+
+# 2. 환경 점검 (OS · python3 · uv · colab CLI)
 bash scripts/check_env.sh
 
-# 2. 설치 (uv 권장)
+# 3. uv가 없다면 설치 (macOS는 brew install uv 도 OK)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 4. google-colab-cli 설치 (pip install google-colab-cli 도 가능)
 uv tool install google-colab-cli
 
-# 3. 무료 CPU 세션 생성 (가속기/high-mem 플래그 생략)
+# 5. 설치 + OAuth 로그인 확인 (colab sessions 호출)
+bash scripts/check_env.sh --check-auth
+```
+
+- 요구사항: macOS / Linux(Windows는 WSL2) + Python 3.11+, 무료 테스트용 Google 계정 권장
+- `[OK]` 4줄(OS · python3 · uv · colab CLI)이면 설치 완료
+- `colab: command not found` → `uv tool update-shell` 후 터미널 재시작
+
+<!--
+레포 클론 후 check_env.sh로 누락된 도구를 확인하고, uv tool install로 colab CLI를 설치합니다. --check-auth로 OAuth 로그인까지 확인합니다.
+-->
+
+---
+
+# 1-B Local PC 설치 ②: Agent 스킬·훅 & 미니 Agent 의존성
+
+```bash
+# Claude Code
+mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/
+cp hooks/claude-settings.json .claude/settings.json
+
+# Codex CLI / Antigravity CLI (agy) 공유
+mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/
+cp hooks/agy-hooks.json .agents/hooks.json
+
+# 훅 · 미니 Agent 단위 테스트 (표준 라이브러리)
+python3 -m unittest discover -s hooks -v
+python3 -m unittest discover -s mini-agent/tests -v
+
+# 선택: Gemini 연동용 의존성 + API 키
+cd mini-agent && uv sync && cp .env.example .env && cd ..
+```
+
+- 기존 `.claude/settings.json` / `.agents/hooks.json`이 있으면 덮어쓰지 말고 `PreToolUse` 항목만 병합
+- API 키가 없어도 `--demo-script`로 Step 4 완주 가능
+
+---
+
+# 1-B Local PC 실습: 첫 무료 세션 만들기
+
+```bash
+# 1. 설치 확인 (설치 ① 완료 후)
+bash scripts/check_env.sh --check-auth
+
+# 2. 무료 CPU 세션 생성 (가속기/high-mem 플래그 생략)
 colab new -s agent-house
 ```
 
@@ -326,6 +474,23 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 "colab-agent-house 스킬을 써서 /content/drive/MyDrive/colab-agent-house/data/expenses.csv 를
 분석하고, 카테고리별 합계 표를 report.md 아래에 추가해줘. 로컬 파일은 건드리지 마."
 ```
+
+---
+
+# Agent에게 명령 내리기: 어디서든 말하면, 일은 Colab에서
+
+| 채널 | 방식 | 시작 방법 |
+|-|-|-|
+| **피클 (Pickle)** | 메신저형 Agent 앱, 채팅으로 지시 | 앱 컨테이너는 대화만, 무거운 일은 Colab CLI 연동으로 위임 |
+| **Hermes Agent** | Nous Research 오픈소스 self-hosted Agent, Telegram·Discord·Slack | `hermes gateway setup` |
+| **AGY Remote Control** | 브라우저에서 내 agy 세션 조종 | `agy --remote-control` / `/remote-control` |
+| **Claude Code Remote Control** | 휴대폰 Claude 앱·claude.ai/code에서 로컬 세션 이어서 | `claude --remote-control` / `/remote-control` |
+
+```text
+사람(휴대폰·브라우저·메신저) -> Agent + SKILL.md + 훅 -> colab exec -> Colab VM -> Drive 앱으로 결과 확인
+```
+
+> "colab-agent-house 스킬로 작업해줘. agent-house 세션에서 data/expenses.csv 카테고리별 합계를 계산하고 report.md 아래에 표로 추가한 뒤, 끝나면 Drive 경로만 알려줘. 내 로컬 파일은 건드리지 마."
 
 ---
 

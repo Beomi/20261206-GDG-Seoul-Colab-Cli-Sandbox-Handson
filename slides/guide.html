@@ -91,7 +91,7 @@ body{margin:0;background:var(--white);color:var(--black)}
 .nav-group select{max-width:420px;font-size:13px}
 .step-counter{font:13px var(--mono);font-weight:700}
 
-.step-rail{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+.step-rail{display:grid;grid-template-columns:repeat(17,1fr);gap:4px}
 .app .step-rail button{height:10px;padding:0;border:0;border-radius:4px;background:var(--light-grey)}
 .app .step-rail button.done{background:var(--medium-green)}
 .app .step-rail button.current{background:var(--medium-blue);box-shadow:0 0 0 2px var(--light-blue)}
@@ -140,7 +140,7 @@ body{margin:0;background:var(--white);color:var(--black)}
   <header class="app-header">
     <a href="#step=1" class="brand" id="brandHome">GDG SEOUL<span> 2026</span><em>STUDENT GUIDE</em></a>
     <div class="header-tools">
-      <span class="progress-pill" id="progressPill">완료 0 / 16</span>
+      <span class="progress-pill" id="progressPill">완료 0 / 17</span>
       <button id="btnToc">전체 단계 <kbd>G</kbd></button>
       <button id="btnSos" class="sos-btn">막혔나요? SOS <kbd>T</kbd></button>
       <button id="btnReset">체크 초기화</button>
@@ -157,7 +157,7 @@ body{margin:0;background:var(--white);color:var(--black)}
       <select id="stepSelect" aria-label="단계 선택"></select>
       <button id="btnNext">다음 단계 →</button>
     </div>
-    <span class="step-counter" id="stepCounter">STEP 01 / 16</span>
+    <span class="step-counter" id="stepCounter">STEP 01 / 17</span>
   </nav>
 
   <div class="step-rail" id="stepRail" aria-label="실습 진행 막대"></div>
@@ -168,10 +168,10 @@ body{margin:0;background:var(--white);color:var(--black)}
   </footer>
 
   <!-- TOC Modal -->
-  <div class="overlay hidden" id="tocOverlay" role="dialog" aria-label="전체 16단계 목차">
+  <div class="overlay hidden" id="tocOverlay" role="dialog" aria-label="전체 17단계 목차">
     <div class="modal">
       <div class="modal-head">
-        <h2>전체 16단계 Step-by-Step 실습 목차</h2>
+        <h2>전체 17단계 Step-by-Step 실습 목차</h2>
         <button id="btnCloseToc">닫기 ✕</button>
       </div>
       <div class="toc-grid" id="tocGrid"></div>
@@ -220,11 +220,11 @@ colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py</pre>
 <script>
 const PARTS = [
   { name: '0. 사전 준비', start: 0 },
-  { name: '1. 무료 집 짓기', start: 2 },
-  { name: '2. SKILL.md 연결', start: 6 },
-  { name: '3. 안전·복구 체험', start: 8 },
-  { name: '4. 미니 Python Agent', start: 11 },
-  { name: '5. 마무리 정리', start: 15 }
+  { name: '1. 무료 집 짓기', start: 3 },
+  { name: '2. SKILL.md 연결', start: 7 },
+  { name: '3. 안전·복구 체험', start: 9 },
+  { name: '4. 미니 Python Agent', start: 12 },
+  { name: '5. 마무리 정리', start: 16 }
 ];
 
 const STEPS = [
@@ -238,6 +238,10 @@ const STEPS = [
       {
         label: 'TERMINAL · 환경 점검 실행',
         code: 'git clone https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson.git\ncd 20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson\nbash scripts/check_env.sh'
+      },
+      {
+        label: 'TERMINAL · [INFO] uv가 없다고 나오면 설치 (macOS는 brew install uv 도 OK)',
+        code: 'curl -LsSf https://astral.sh/uv/install.sh | sh'
       }
     ],
     expectTitle: '정상 출력 예시',
@@ -259,15 +263,53 @@ const STEPS = [
       {
         label: 'TERMINAL · uv가 없다면 pip으로 설치',
         code: 'pip install google-colab-cli\ncolab version'
+      },
+      {
+        label: 'TERMINAL · 설치 + OAuth 로그인 확인 (colab sessions 호출)',
+        code: 'bash scripts/check_env.sh --check-auth'
       }
     ],
     expectTitle: '정상 확인 포인트',
     expectList: [
       '<code>colab version</code> 실행 시 설치된 버전 번호(예: <code>0.8.0</code> 이상)가 출력됩니다.',
+      '<code>--check-auth</code> 실행 시 처음이라면 Google 로그인 링크가 뜹니다. 승인 후 <code>[OK] Colab CLI 인증 확인 완료</code>가 보이면 성공!',
       '만약 <code>colab: command not found</code>가 뜨면 새 터미널 탭을 열거나 <code>uv tool update-shell</code>을 실행하세요.'
     ],
     tipTone: 'green',
     tip: '<b>무료 계정 안내:</b> 실습 안전을 위해 테스트용 무료 서브 Google 계정이 있다면 가장 좋습니다. 본계정을 쓰더라도 전용 하위 폴더(<code>colab-agent-house</code>)만 사용합니다.'
+  },
+  {
+    id: 'step-02-install',
+    part: 'Part 0 · 사전 준비',
+    est: '3분',
+    title: '실습 파일 설치: Agent 스킬·훅 & 미니 Agent 의존성',
+    goal: 'Part 2와 Part 4에서 쓸 SKILL.md · PreToolUse 훅 · 미니 Python Agent를 미리 설치하고, 표준 라이브러리 단위 테스트로 정상 동작을 확인합니다.',
+    commands: [
+      {
+        label: 'Claude Code 사용자 · 스킬 + 훅',
+        code: 'mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/\ncp hooks/claude-settings.json .claude/settings.json'
+      },
+      {
+        label: 'Codex CLI / Antigravity CLI (agy) 사용자 · 스킬 + 훅',
+        code: 'mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/\ncp hooks/agy-hooks.json .agents/hooks.json'
+      },
+      {
+        label: 'TERMINAL · 훅 & 미니 Agent 단위 테스트 (의존성 설치 불필요)',
+        code: 'python3 -m unittest discover -s hooks -v\npython3 -m unittest discover -s mini-agent/tests -v'
+      },
+      {
+        label: '(선택) Gemini 연동용 의존성 + API 키',
+        code: 'cd mini-agent\nuv sync                 # google-genai, python-dotenv\ncp .env.example .env    # GEMINI_API_KEY 입력\ncd ..'
+      }
+    ],
+    expectTitle: '정상 확인 포인트',
+    expectList: [
+      '두 <code>unittest</code> 명령 모두 마지막 줄에 <code>OK</code>가 출력됩니다. (미니 Agent: <code>Ran 10 tests</code>)',
+      '터미널 Agent를 쓰지 않는다면 스킬·훅 복사는 건너뛰고 테스트만 실행해도 됩니다.',
+      'Gemini API 키가 없어도 <code>--demo-script</code> 모드로 Part 4를 100% 완주할 수 있습니다.'
+    ],
+    tipTone: 'yellow',
+    tip: '<b>덮어쓰기 주의:</b> 이미 <code>.claude/settings.json</code>이나 <code>.agents/hooks.json</code>이 있다면 <code>cp</code>로 덮어쓰지 말고 <code>PreToolUse</code> 항목만 병합하세요. Part 2(Step 08)에서 스킬 동작을 다시 자세히 살펴봅니다.'
   },
   {
     id: 'step-03',
@@ -306,7 +348,7 @@ const STEPS = [
     expectTitle: '진행 순서',
     expectList: [
       '1) 터미널에 Drive 접근 승인 URL이 출력됩니다(브라우저가 자동으로 열릴 수도 있습니다).',
-      '2) Step 03에서 로그인한 <b>동일한 Google 계정</b>으로 Drive 권한을 승인합니다.',
+      '2) Step 04에서 로그인한 <b>동일한 Google 계정</b>으로 Drive 권한을 승인합니다.',
       '3) 터미널로 돌아와 <code>Enter</code>를 누르면 VM으로 인증 정보가 전달됩니다.'
     ],
     tipTone: 'blue',
@@ -327,7 +369,7 @@ const STEPS = [
     expectTitle: '정상 출력 예시',
     expectCode: 'Initial mount status (/content/drive): True\nDrive mounted: True\nAgent house directory ready: /content/drive/MyDrive/colab-agent-house\nEntries inside colab-agent-house (0): []',
     tipTone: 'yellow',
-    tip: '<b>2026-11-24 실전 팁:</b> Step 04에서 <code>ValueError: mount failed</code>가 떴더라도, 이 스크립트가 같은 런타임에서 <code>drive.mount(..., timeout_ms=30000)</code>를 재시도해 대부분 바로 해결됩니다!'
+    tip: '<b>2026-11-24 실전 팁:</b> Step 05에서 <code>ValueError: mount failed</code>가 떴더라도, 이 스크립트가 같은 런타임에서 <code>drive.mount(..., timeout_ms=30000)</code>를 재시도해 대부분 바로 해결됩니다!'
   },
   {
     id: 'step-06',
@@ -378,7 +420,7 @@ const STEPS = [
       '장시간 작업 시 <code>--timeout 0</code> 커널 활성 유지 + Drive <code>os.sync()</code> 체크포인트'
     ],
     tipTone: 'blue',
-    tip: '<b>터미널 Agent가 설치되어 있지 않다면?</b> 이 단계와 Step 08은 구조만 눈으로 확인하고 완료 체크한 뒤, Step 09(복구 실습)와 Step 12(직접 만드는 미니 Python Agent)로 바로 넘어가도 100% 완주할 수 있습니다!'
+    tip: '<b>Step 03에서 이미 설치했다면</b> 위 명령은 건너뛰고 아래 집 규칙만 확인하세요. <b>터미널 Agent가 설치되어 있지 않다면?</b> 이 단계와 Step 09은 구조만 눈으로 확인하고 완료 체크한 뒤, Step 10(복구 실습)와 Step 13(직접 만드는 미니 Python Agent)로 바로 넘어가도 100% 완주할 수 있습니다!'
   },
   {
     id: 'step-08',
@@ -446,7 +488,7 @@ const STEPS = [
       "3) TERMINAL 2를 실행해 <code>['idea_1.txt', 'idea_2.txt']</code>가 돌아왔는지 확인합니다!"
     ],
     tipTone: 'red',
-    tip: '<b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 12의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
+    tip: '<b>중요 주의사항:</b> 마운트 상태에서 진짜 <code>rm -rf /</code>을 치면 개인 Drive 전체가 휴지통으로 갈 수 있습니다. 실전에서는 <b>무료 서브 계정 분리 + Step 13의 코드 경로 가드레일</b>을 반드시 함께 쓰세요.'
   },
   {
     id: 'step-11',
@@ -467,7 +509,7 @@ const STEPS = [
       '3) 이전 리비전(v1)을 확인하고 필요 시 다운로드하거나 현재 버전을 삭제해 v1으로 되돌립니다.'
     ],
     tipTone: 'yellow',
-    tip: '<b>동기화 팁:</b> Step 06 직후 1~2초 만에 덮어쓰면 <code>drivefs</code>가 단일 버전으로 합칠 수 있습니다. 15초 이상 지난 뒤 실행하거나, 중요 텍스트 파일은 폴더 안에서 <code>git commit</code>을 병행하면 이중 안전망이 됩니다.'
+    tip: '<b>동기화 팁:</b> Step 07 직후 1~2초 만에 덮어쓰면 <code>drivefs</code>가 단일 버전으로 합칠 수 있습니다. 15초 이상 지난 뒤 실행하거나, 중요 텍스트 파일은 폴더 안에서 <code>git commit</code>을 병행하면 이중 안전망이 됩니다.'
   },
   {
     id: 'step-12',
@@ -526,7 +568,7 @@ const STEPS = [
     expectTitle: '대화형 채팅 모드로도 실행 가능',
     expectCode: 'uv run python agent.py --session agent-house',
     tipTone: 'blue',
-    tip: '<b>API 키 발급:</b> <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a>에서 무료 API 키를 발급받을 수 있습니다. 키가 없다면 Step 13만 완료해도 충분합니다!'
+    tip: '<b>API 키 발급:</b> <a href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a>에서 무료 API 키를 발급받을 수 있습니다. 키가 없다면 Step 14만 완료해도 충분합니다!'
   },
   {
     id: 'step-15',
