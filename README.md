@@ -81,6 +81,8 @@
 
 ## 빠른 시작
 
+> **외부 AI Agent로 자동 설치하고 싶다면**: [`AGENT_SETUP.md`](AGENT_SETUP.md)를 에이전트에게 읽히면 **1) `colab` CLI 설치 → 2) 스킬 설치 → 3) `PreToolUse` 훅 설정 → 4) Google Drive 자동 연동·검증**까지 단계별로 실행합니다.
+
 ```bash
 # 1. 환경 점검
 bash scripts/check_env.sh
@@ -152,6 +154,7 @@ mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json
 ```text
 .
 ├── README.md                              # 전체 소개, 아키텍처, 타임테이블, 훅 빠른 설정
+├── AGENT_SETUP.md                         # 외부 AI Agent용 원스톱 설치·훅·Drive 자동화 런북
 ├── docs/
 │   ├── 01-setup-and-colab-house.md        # Step 1: 무료 세션 생성, Drive 마운트, 트러블슈팅
 │   ├── 02-agent-skill-integration.md      # Step 2: 범용 터미널 Agent에 SKILL.md 연결 & PreToolUse 훅
