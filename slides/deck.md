@@ -301,12 +301,11 @@ colab exec -s agent-house --timeout 45 -f scripts/mount_drive_retry.py
 # Claude Code
 mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/
 
-# Codex CLI / AGENTS.md 기반 범용 Agent
+# Codex CLI / Antigravity CLI (agy) 공유 경로
 mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/
-
-# Gemini CLI
-mkdir -p .gemini/skills && cp -R skills/colab-agent-house .gemini/skills/
 ```
+
+선택 실습: `hooks/`의 agy 또는 Claude Code 템플릿을 복사하면 프로젝트 밖 쓰기와 로컬 컴퓨팅을 호출 전에 차단합니다. [설정 방법](../docs/02-agent-skill-integration.md)
 
 그다음 샘플 파일을 생성해 두고 Agent에게 자연어로 일을 시켜 봅니다:
 ```bash
@@ -318,7 +317,7 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 # Step 2: `colab-agent-house` 집 규칙 4가지
 
 1. **사람이 먼저 연다**: `colab drivemount`, `colab auth`, `colab repl`, 단독 `colab ssh` 실행 금지
-2. **내 PC 무접촉**: 로컬 파일 생성·수정 금지 (`colab download` 요청 시에만 결과물 수신)
+2. **로컬 범위 제한**: 프로젝트 안의 소스·문서만 편집 (`colab download` 요청 시에만 결과물 수신)
 3. **전용 폴더 한정**: `/content/sandbox`와 `/content/drive/MyDrive/colab-agent-house` 안에서만 작업
 4. **동기화 & 감사 로그**: Drive 쓰기 후 `os.sync()` 호출, 완료 후 `colab log -s agent-house -o session_audit.md`
 

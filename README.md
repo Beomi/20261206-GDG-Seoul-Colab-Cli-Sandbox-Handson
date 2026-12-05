@@ -10,7 +10,7 @@
 
 이 레포지토리는 **Colab Pro나 TPU 없이도 무료 Google 계정만으로** `google-colab-cli`를 이용해 AI Agent에게 안전하고 복구 가능한 클라우드 작업실("Colab 집")을 만들어 주는 75분 핸즈온 자료입니다.
 
-> **Personal Agent 오프로드(Offload) 관점**: 내 맥북의 **Claude Code · Codex CLI · `agy` CLI · Gemini CLI** 등에 스킬(`SKILL.md`)을 한 번만 설치해 두면, 내 노트북은 **지휘소(Control Plane)**로만 쓰고 실제 파일 조작·패키지 설치·장시간 실행은 **원격 Colab VM(Execution Plane)**으로 오프로드할 수 있습니다. 무료 계정($0)으로 시작하고, 필요할 때는 **Colab Pro / Pro+의 최대 24시간 백그라운드 실행**(커널 활성 유지 + Drive 체크포인트)과 GPU/TPU까지 같은 스킬 그대로 확장할 수 있습니다.
+> **Personal Agent 오프로드(Offload) 관점**: 내 맥북의 **Claude Code · Codex CLI · Antigravity CLI (agy)** 등에 스킬(`SKILL.md`)을 한 번만 설치해 두면, 내 노트북은 **지휘소(Control Plane)**로만 쓰고 실제 파일 조작·패키지 설치·장시간 실행은 **원격 Colab VM(Execution Plane)**으로 오프로드할 수 있습니다. 무료 계정($0)으로 시작하고, 필요할 때는 **Colab Pro / Pro+의 최대 24시간 백그라운드 실행**(커널 활성 유지 + Drive 체크포인트)과 GPU/TPU까지 같은 스킬 그대로 확장할 수 있습니다.
 
 ---
 
@@ -21,7 +21,7 @@
 | 내 컴퓨터 (Local PC: macOS / Linux / WSL2)                          |
 |                                                                   |
 |  [범용 터미널 Agent]              [직접 만든 Mini Python Agent]     |
-|  (Claude Code / Codex / Gemini)  (mini-agent/agent.py)            |
+|  (Claude Code / Codex / agy)     (mini-agent/agent.py)            |
 |        |                                 |                        |
 |        +----------------+----------------+                        |
 |                         |  colab CLI (HTTPS / WebSocket)          |
@@ -74,7 +74,7 @@
   - 실습 안전성을 위해 **테스트용 무료 서브 Google 계정**을 권장합니다. 본계정을 쓸 경우에도 전용 하위 폴더(`/content/drive/MyDrive/colab-agent-house`)만 사용합니다.
 - **로컬 도구**: Python 3.11+ 및 [`uv`](https://docs.astral.sh/uv/) (권장) 또는 `pip`
 - **선택 도구**:
-  - Step 2용: 터미널 AI Agent 1종 (Claude Code, Codex CLI, Gemini CLI 등 — 없어도 Step 1, 3, 4는 100% 완주 가능)
+  - Step 2용: 터미널 AI Agent 1종 (Claude Code, Codex CLI, Antigravity CLI (agy) 등 — 없어도 Step 1, 3, 4는 100% 완주 가능)
   - Step 4용: 무료 Gemini API 키 ([Google AI Studio](https://aistudio.google.com/) 발급 — API 키가 없어도 `--demo-script` 모드로 모든 도구와 가드레일을 바로 실행 가능)
 
 ---
@@ -103,6 +103,8 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 
 ## 레포지토리 구조
 
+Codex CLI와 Antigravity CLI (agy)는 프로젝트의 `.agents/skills/`를 공유합니다. Antigravity CLI와 Claude Code에서는 `hooks/`의 설정 템플릿으로 프로젝트 밖 쓰기와 로컬 컴퓨팅을 차단할 수 있습니다. [Step 2 훅 설정 가이드](docs/02-agent-skill-integration.md)
+
 ```text
 .
 ├── README.md                              # 전체 소개, 아키텍처, 타임테이블
@@ -114,6 +116,7 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 ├── skills/
 │   └── colab-agent-house/
 │       └── SKILL.md                       # Agent용 공통 스킬 지침서
+├── hooks/                                 # PreToolUse 로컬 경로·실행 가드, 설정 템플릿과 테스트
 ├── scripts/
 │   ├── check_env.sh                       # 로컬 환경 점검 스크립트
 │   ├── mount_drive_retry.py               # Colab VM용 Drive 마운트 검증/재시도 스크립트

@@ -1,0 +1,16 @@
+{
+  "colab-sandbox-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file|run_command|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../hooks/colab_sandbox_guard.py --client agy",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -534,13 +534,13 @@ const SLIDES = [
 
           <rect x="65" y="106" width="350" height="110" rx="8" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="2.2"/>
           <text x="240" y="150" font-size="25" font-weight="800" text-anchor="middle">Personal CLI Agent</text>
-          <text x="240" y="186" font-size="18" text-anchor="middle">Claude Code · Codex · agy · Gemini</text>
+          <text x="240" y="186" font-size="18" text-anchor="middle">Claude Code · Codex · agy</text>
 
           <rect x="65" y="252" width="350" height="110" rx="8" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2.2"/>
           <text x="240" y="296" font-size="25" font-weight="800" text-anchor="middle">Mini Python Agent</text>
           <text x="240" y="332" font-size="19" class="mono" text-anchor="middle">mini-agent/agent.py + Guardrail</text>
 
-          <text x="240" y="420" font-size="19" font-weight="700" text-anchor="middle" fill="${G.green}">✓ 로컬 디스크 무접촉 (0% 피해)</text>
+          <text x="240" y="420" font-size="19" font-weight="700" text-anchor="middle" fill="${G.green}">✓ 로컬 편집은 프로젝트 안에서</text>
 
           <!-- Arrow Local -> Colab -->
           <path d="M450 240 L602 240" fill="none" stroke="${G.blue}" stroke-width="3" marker-end="url(#arr-blue)"/>
@@ -697,7 +697,7 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py</pre>
     layout: 'chapter',
     section: 'CHAPTER 02',
     title: '2. 범용 Agent에\nSKILL.md 입히기',
-    subtitle: 'Claude Code · Codex CLI · Gemini CLI 공통 스킬 구조로 안전한 집 규칙 주입',
+    subtitle: 'Claude Code · Codex CLI · Antigravity CLI (agy) 공통 스킬 구조로 안전한 집 규칙 주입',
     chapterIdx: 2,
     seconds: 30,
     refs: ['SKILL', 'REPO'],
@@ -713,8 +713,8 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py</pre>
     seconds: 300,
     refs: ['SKILL', 'REPO'],
     notes: [
-      'google-colab-cli에는 이미 colab-operator 공식 스킬이 내장되어 있습니다. 여기에 우리 핸즈온 전용 colab-agent-house 스킬을 얹으면 로컬 무접촉과 Drive 폴더 스코프 규칙까지 한 번에 학습시킬 수 있습니다.',
-      'Claude Code, Codex CLI, Gemini CLI 모두 표준 SKILL.md 포맷을 지원하므로 아래 1줄 복사로 바로 적용됩니다.'
+      'google-colab-cli에는 이미 colab-operator 공식 스킬이 내장되어 있습니다. 여기에 우리 핸즈온 전용 colab-agent-house 스킬을 얹으면 로컬 편집 범위와 Drive 폴더 스코프 규칙까지 한 번에 학습시킬 수 있습니다.',
+      'Claude Code, Codex CLI, Antigravity CLI (agy) 모두 표준 SKILL.md 포맷을 지원하므로 아래 1줄 복사로 바로 적용됩니다.'
     ],
     render: () => `
       <div class="reveal" style="--d:80">
@@ -726,7 +726,7 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py</pre>
 
           <rect x="40" y="176" width="660" height="114" rx="8" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="2.4"/>
           <text x="370" y="220" font-size="24" font-weight="800" text-anchor="middle">Layer 2 · 안전 집 규칙 (skills/colab-agent-house)</text>
-          <text x="370" y="256" font-size="19" text-anchor="middle">로컬 PC 무접촉 · 전용 폴더 한정 · 대화형 명령 금지 · os.sync()</text>
+          <text x="370" y="256" font-size="19" text-anchor="middle">프로젝트 내 편집 · 전용 폴더 한정 · 대화형 명령 금지 · os.sync()</text>
 
           <path d="M700 158 L842 158" fill="none" stroke="${G.green}" stroke-width="3" marker-end="url(#arr-green)"/>
           <text x="771" y="138" font-size="17" font-weight="800" class="mono" text-anchor="middle">SKILL.md</text>
@@ -740,15 +740,16 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py</pre>
           <text x="1260" y="176" font-size="18" class="mono" text-anchor="middle">.agents/skills/</text>
 
           <rect x="1415" y="28" width="245" height="262" rx="10" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
-          <text x="1537" y="134" font-size="24" font-weight="800" text-anchor="middle">agy / Gemini CLI</text>
-          <text x="1537" y="176" font-size="18" class="mono" text-anchor="middle">.gemini/skills/</text>
+          <text x="1537" y="124" font-size="22" font-weight="800" text-anchor="middle">Antigravity CLI</text>
+          <text x="1537" y="152" font-size="20" font-weight="800" text-anchor="middle">(agy)</text>
+          <text x="1537" y="190" font-size="18" class="mono" text-anchor="middle">.agents/skills/</text>
         </svg>
       </div>
       <div class="code-box compact blue reveal" style="--d:200">
         <div class="code-label"><i></i><i></i><i></i><span>맥북에 한 번만 설치 → 어떤 Agent에서도 원격 오프로드 가능</span></div>
         <pre>mkdir -p .claude/skills &amp;&amp; cp -R skills/colab-agent-house .claude/skills/   <span class="cm"># Claude Code</span>
-mkdir -p .agents/skills &amp;&amp; cp -R skills/colab-agent-house .agents/skills/   <span class="cm"># Codex / 범용 Agent</span>
-mkdir -p .gemini/skills &amp;&amp; cp -R skills/colab-agent-house .gemini/skills/   <span class="cm"># agy CLI / Gemini CLI</span></pre>
+mkdir -p .agents/skills &amp;&amp; cp -R skills/colab-agent-house .agents/skills/   <span class="cm"># Codex / agy 공유</span>
+<span class="cm"># 선택: hooks/의 agy 또는 Claude Code 템플릿으로 프로젝트 밖 쓰기·로컬 컴퓨팅 차단 (Step 2 가이드)</span></pre>
       </div>`
   },
   {
@@ -771,8 +772,8 @@ mkdir -p .gemini/skills &amp;&amp; cp -R skills/colab-agent-house .gemini/skills
         </div>
         <div class="card t-green">
           <div class="card-tag">RULE 02</div>
-          <h3>내 PC 무접촉</h3>
-          <p>로컬 파일 수정 금지. 결과물만 명시적으로 <code>colab download</code></p>
+          <h3>프로젝트 안에서만 편집</h3>
+          <p>프로젝트 안에서만 소스·문서 편집. 결과물만 명시적으로 <code>colab download</code></p>
         </div>
         <div class="card t-yellow">
           <div class="card-tag">RULE 03</div>
@@ -1075,7 +1076,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     refs: ['CLI', 'DRIVE', 'REPO'],
     notes: [
       '오늘 만든 안전 공식은 3가지 숫자로 요약됩니다. $0 무료 CPU 격리 VM, 30일 Google Drive 휴지통·버전 백업, 그리고 100% 코드 레벨 경로 가드레일입니다.',
-      '맥북의 Claude Code · Codex CLI · agy CLI에 이 스킬을 한 번만 설치해 두면, 평소엔 무료 CPU로 쓰다가 Pro/Pro+에서 --timeout 0 커널 활성 유지 + Drive 체크포인트로 최대 24시간 원격 오프로드와 GPU/고메모리까지 그대로 확장할 수 있습니다.'
+      '맥북의 Claude Code · Codex CLI · Antigravity CLI (agy)에 이 스킬을 한 번만 설치해 두면, 평소엔 무료 CPU로 쓰다가 Pro/Pro+에서 --timeout 0 커널 활성 유지 + Drive 체크포인트로 최대 24시간 원격 오프로드와 GPU/고메모리까지 그대로 확장할 수 있습니다.'
     ],
     render: () => `
       <div class="cards reveal" style="--d:60">

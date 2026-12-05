@@ -13,7 +13,7 @@ Use this skill whenever the user asks you to inspect files, write reports, proce
 - **Two designated workspaces inside the VM**:
   - **Ephemeral scratch**: `/content/sandbox` (disposable; reset when the VM stops).
   - **Persistent Drive house**: `/content/drive/MyDrive/colab-agent-house` (backed by Google Drive Trash & Version History).
-- **Local PC stays untouched**: Do not create, modify, or delete files on the user's local machine unless the user explicitly asks to download an output artifact via `colab download`.
+- When the task calls for local source or documentation edits, keep them inside the project directory. Save explicitly requested downloads there too. With the project’s `PreToolUse` hook enabled, follow its denial reason and move temporary files to `/content/sandbox`. Run Python, data processing, tests and package installs on the remote `agent-house` session.
 
 ## Non-Negotiable House Rules
 
@@ -30,7 +30,7 @@ Use this skill whenever the user asks you to inspect files, write reports, proce
 3. **Flush Drive writes**:
    - After writing or deleting important files under `/content/drive/MyDrive/colab-agent-house`, call `os.sync()` in Python so Google Drive (`drivefs`) flushes changes promptly.
 4. **Reliable execution, liveness & exit codes**:
-   - Prefer `colab exec -s agent-house -f <local_script.py>` or piped Python via `stdin` (`cat <<'PY' | colab exec -s agent-house --timeout 60`).
+   - Prefer `colab exec -s agent-house -f <local_script.py>` or a quoted heredoc (`colab exec -s agent-house --timeout 60 <<'PY'`).
    - **Long-running offload**: Colab maintains VM liveness via **active kernel execution** (not background OS processes alone). For long jobs, pass `--timeout 0` (disables idle-output timeout) and keep work running inside the kernel rather than detaching via `nohup ... &` and leaving the kernel `IDLE`. Periodically save checkpoints to `/content/drive/MyDrive/colab-agent-house` with `os.sync()` (on Colab Pro/Pro+, active background execution can run up to 24h, though checkpoints protect against early preemption).
    - Remember IPython `!cmd` shell escapes do **not** propagate non-zero exit codes reliably; use Python `subprocess.run(..., check=True)` or `colab ssh -s agent-house -- <cmd>` (if SSH keys are configured) when exit codes matter.
 5. **Auditability & cleanup**:

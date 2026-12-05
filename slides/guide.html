@@ -351,25 +351,29 @@ const STEPS = [
     part: 'Part 2 · SKILL.md 연결',
     est: '4분',
     title: '내 터미널 Agent에 colab-agent-house 스킬 입히기',
-    goal: 'Claude Code, Codex CLI, Gemini CLI 중 본인이 쓰는 Agent 폴더에 안전 집 규칙이 담긴 SKILL.md를 복사합니다.',
+    goal: 'Claude Code, Codex CLI, Antigravity CLI (agy) 중 본인이 쓰는 Agent 폴더에 안전 집 규칙이 담긴 SKILL.md를 복사합니다.',
     commands: [
       {
         label: 'Claude Code 사용자',
         code: 'mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/'
       },
       {
-        label: 'Codex CLI / 범용 AGENTS.md 기반 Agent 사용자',
+        label: 'Codex CLI / Antigravity CLI (agy) 공유 스킬',
         code: 'mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/'
       },
       {
-        label: 'agy CLI / Gemini CLI 사용자',
-        code: 'mkdir -p .gemini/skills && cp -R skills/colab-agent-house .gemini/skills/'
+        label: '(선택) agy 훅 활성화 · 기존 설정은 항목 병합',
+        code: 'mkdir -p .agents && cp hooks/agy-hooks.json .agents/hooks.json'
+      },
+      {
+        label: '(선택) Claude Code 훅 활성화 · 기존 설정은 항목 병합',
+        code: 'mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json'
       }
     ],
     expectTitle: '스킬이 주입하는 4가지 집 규칙',
     expectList: [
       '대화형 명령(<code>drivemount</code>, <code>auth</code>, <code>repl</code>) 절대 호출 금지',
-      '내 로컬 PC 파일 생성·수정 금지 (작업은 원격 Colab으로 오프로드)',
+      '프로젝트 안에서만 소스·문서 편집, 임시 파일과 컴퓨팅은 원격 Colab으로 오프로드',
       '<code>/content/sandbox</code>와 <code>colab-agent-house</code> 바깥 접근 금지',
       '장시간 작업 시 <code>--timeout 0</code> 커널 활성 유지 + Drive <code>os.sync()</code> 체크포인트'
     ],
