@@ -38,7 +38,7 @@ else
 fi
 
 if command -v colab >/dev/null 2>&1; then
-  COLAB_VER="$(colab version 2>/dev/null || colab --version 2>/dev/null || echo 'installed')"
+  COLAB_VER="$(colab version 2>/dev/null || echo 'installed')"
   echo "[OK] colab CLI: ${COLAB_VER}"
   if [[ "${CHECK_AUTH}" == "true" ]]; then
     echo "--- colab sessions 확인 ---"

@@ -313,7 +313,7 @@ Colab VM                                   Google Drive              내 기기
 
 | 단계 | 누가 | 내용 |
 |-|-|-|
-| 1 | 🤖 Agent | Cloud PC 안에서 `git clone` → `pip install google-colab-cli` → `colab --version` |
+| 1 | 🤖 Agent | Cloud PC 안에서 `git clone` → `pip install google-colab-cli` → `colab version` |
 | 2 | 🤖 → 🙋 | `colab new -s agent-house` 실행 후 OAuth URL만 채팅으로 전달 |
 | 3 | 🙋 → 🤖 | 휴대폰에서 테스트용 계정으로 승인 → 코드를 채팅에 회신 → `Session READY` |
 | 4 | 같은 방식 | `colab drivemount` URL↔코드 릴레이 → `mount_drive_retry.py`로 검증 |
@@ -327,7 +327,7 @@ Colab VM                                   Google Drive              내 기기
 
 ```text
 [1] https://github.com/Beomi/20261206-GDG-Seoul-Colab-Cli-Sandbox-Handson 를 클론하고
-    google-colab-cli를 pip로 설치한 뒤 colab --version 결과를 알려줘.
+    google-colab-cli를 pip로 설치한 뒤 colab version 결과를 알려줘.
 [2] colab new -s agent-house 를 실행해서 로그인 URL만 보내줘.
     내가 승인하고 받은 코드를 보내면 그대로 입력해줘.
 [3] colab drivemount -s agent-house 도 같은 방식으로 진행하고, 끝나면
