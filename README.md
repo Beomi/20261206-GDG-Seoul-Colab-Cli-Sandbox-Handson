@@ -20,8 +20,8 @@
 +-------------------------------------------------------------------+
 | 내 컴퓨터 (Local PC: macOS / Linux / WSL2)                          |
 |                                                                   |
-|  [범용 터미널 Agent]              [직접 만든 Mini Python Agent]     |
-|  (Claude Code / Codex / agy)     (mini-agent/agent.py)            |
+|  [범용 터미널 Agent]              [Cloud Agent 앱]                  |
+|  (Claude Code / Codex / agy)     (피클 · Dots · Muse)             |
 |        |                                 |                        |
 |        +----------------+----------------+                        |
 |                         |  colab CLI (HTTPS / WebSocket)          |
@@ -61,7 +61,7 @@
 | 10–25분 | Step 1 | [무료 Colab 집 짓기 & Google Drive 마운트](docs/01-setup-and-colab-house.md) |
 | 25–40분 | Step 2 | [범용 터미널 Agent에 `SKILL.md` 입히기 & `PreToolUse` 훅 설정](docs/02-agent-skill-integration.md) |
 | 40–55분 | Step 3 | [안전성 & 복구 체감 시연 (VM 격리 + Drive 휴지통/버전 복구)](docs/03-safety-and-recovery-lab.md) |
-| 55–70분 | Step 4 | [직접 만드는 미니 Python Agent (경로 가드레일 + Colab CLI Tool)](docs/04-mini-python-agent.md) |
+| 55–70분 | Step 4 | [GPU로 확장: Colab L4로 Remotion 영상 렌더 (Pro/Pro+, 시연·선택)](docs/04-gpu-remotion-render.md) |
 | 70–75분 | 마무리 | 보안 경계·실전 운영 3원칙 정리 & Q&A |
 
 ---
@@ -74,8 +74,8 @@
   - 실습 안전성을 위해 **테스트용 무료 서브 Google 계정**을 권장합니다. 본계정을 쓸 경우에도 전용 하위 폴더(`/content/drive/MyDrive/colab-agent-house`)만 사용합니다.
 - **로컬 도구**: Python 3.11+ 및 [`uv`](https://docs.astral.sh/uv/) (권장) 또는 `pip`
 - **선택 도구**:
-  - Step 2용: 터미널 AI Agent 1종 (Claude Code, Codex CLI, Antigravity CLI (agy) 등 — 없어도 Step 1, 3, 4는 100% 완주 가능)
-  - Step 4용: 무료 Gemini API 키 ([Google AI Studio](https://aistudio.google.com/) 발급 — API 키가 없어도 `--demo-script` 모드로 모든 도구와 가드레일을 바로 실행 가능)
+  - Step 2용: 터미널 AI Agent 1종 (Claude Code, Codex CLI, Antigravity CLI (agy) 등 — 없어도 Step 1, 3은 100% 완주 가능)
+  - Step 4(선택·시연): Colab Pro/Pro+ 구독 시 L4 GPU 사용 가능 (없어도 Step 1~3 완주 가능)
 
 ---
 
@@ -159,7 +159,9 @@ mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json
 │   ├── 01-setup-and-colab-house.md        # Step 1: 무료 세션 생성, Drive 마운트, 트러블슈팅
 │   ├── 02-agent-skill-integration.md      # Step 2: 범용 터미널 Agent에 SKILL.md 연결 & PreToolUse 훅
 │   ├── 03-safety-and-recovery-lab.md      # Step 3: VM 리셋, Drive 휴지통/버전 복구 실습
-│   └── 04-mini-python-agent.md            # Step 4: Python Tool Wrapper & Gemini Agent
+│   └── 04-gpu-remotion-render.md          # Step 4: Colab L4 GPU로 Remotion 영상 렌더 (시연·선택)
+├── examples/
+│   └── remotion-gpu-render-output.md      # Step 4 렌더 스크립트 출력 예시 (형식 · 실패 케이스)
 ├── skills/
 │   └── colab-agent-house/
 │       └── SKILL.md                       # Agent용 공통 스킬 지침서
@@ -171,14 +173,8 @@ mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json
 ├── scripts/
 │   ├── check_env.sh                       # 로컬 환경 점검 스크립트
 │   ├── mount_drive_retry.py               # Colab VM용 Drive 마운트 검증/재시도 스크립트
-│   └── setup_sandbox_files.py             # 실습용 데모 파일 생성 스크립트
-├── mini-agent/
-│   ├── pyproject.toml                     # Python 프로젝트 설정
-│   ├── .env.example                       # API 키 및 세션 환경변수 예시
-│   ├── colab_tools.py                     # 경로 가드레일 내장 Colab CLI Tool Wrapper
-│   ├── agent.py                           # Gemini Function Calling / --demo-script 실행기
-│   └── tests/
-│       └── test_colab_tools.py            # 단위 테스트 (표준 라이브러리 unittest)
+│   ├── setup_sandbox_files.py             # 실습용 데모 파일 생성 스크립트
+│   └── remotion_gpu_render.py             # Step 4: Remotion CPU/GPU 렌더 벤치마크 (Colab VM용)
 └── slides/
     ├── index.html                         # 발표자용 오프라인 HTML 슬라이드 (←/→, N 노트, S 출처, G 목차, F 전체화면)
     ├── guide.html                         # 학생 따라하기용 Step-by-Step 가이드 슬라이드 (명령어 복사, 기대 출력, 완료 체크, SOS 해결)

@@ -3,7 +3,7 @@
 Step 1에서 사람(Human)이 무료 Colab 세션(`agent-house`)과 Google Drive 마운트를 1회 완료했습니다.
 이제 이 레포지토리에 포함된 [skills/colab-agent-house/SKILL.md](../skills/colab-agent-house/SKILL.md) 지침을 **범용 터미널 AI Agent**에 연결해, 내 컴퓨터 대신 Colab 집 안에서만 읽고 쓰며 일하도록 만들어 봅시다.
 
-> 터미널 AI Agent가 아직 설치되어 있지 않다면 이 단계는 눈으로 구조를 확인한 뒤 [Step 3](03-safety-and-recovery-lab.md)과 [Step 4 (직접 만드는 미니 Python Agent)](04-mini-python-agent.md)로 바로 진행하셔도 됩니다.
+> 터미널 AI Agent가 아직 설치되어 있지 않다면 이 단계는 눈으로 구조를 확인한 뒤 [Step 3](03-safety-and-recovery-lab.md)과 [Step 4 (GPU로 확장: Remotion 영상 렌더, 시연·선택)](04-gpu-remotion-render.md)로 바로 진행하셔도 됩니다.
 
 ---
 
@@ -124,7 +124,7 @@ mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json
 
 레포 루트에서 세션을 시작하세요. 루트를 명시하려면 클라이언트를 시작하기 전에 `export COLAB_GUARD_PROJECT_ROOT="$PWD"`를 실행합니다. 기본 판별 순서는 이 환경변수, 첫 번째 작업공간 경로, 호출의 작업 디렉터리, 훅의 현재 디렉터리입니다. 안내할 원격 세션은 `COLAB_GUARD_SESSION`으로 바꿀 수 있습니다. 훅을 끄려면 복사한 설정 파일을 제거하거나 기존 설정에 병합한 항목만 제거하세요.
 
-로컬 셸에서는 단순 조회, 프로젝트 내부 파일 조작, Colab CLI 호출을 사용하세요. 훅은 경로와 효과를 판별할 수 없는 셸 확장이나 명령 옵션도 차단합니다. 원격 Python을 여러 줄 전달하려면 `colab exec -s agent-house <<'PY'`와 한 줄의 `PY` 사이에 코드를 넣으세요. 이 훅은 템플릿에 등록된 도구 호출을 검사하며, Colab 안에서 실행하는 코드의 Drive 접근 범위는 [Step 4의 경로 가드](04-mini-python-agent.md)에서 다룹니다.
+로컬 셸에서는 단순 조회, 프로젝트 내부 파일 조작, Colab CLI 호출을 사용하세요. 훅은 경로와 효과를 판별할 수 없는 셸 확장이나 명령 옵션도 차단합니다. 원격 Python을 여러 줄 전달하려면 `colab exec -s agent-house <<'PY'`와 한 줄의 `PY` 사이에 코드를 넣으세요. 이 훅은 템플릿에 등록된 도구 호출을 검사하며, Colab 안에서 실행하는 코드의 Drive 접근 범위는 [Step 3의 안전성 & 복구 실습](03-safety-and-recovery-lab.md)에서 다룹니다.
 
 훅은 클라이언트가 전달한 경로와 호출 시점의 파일 상태를 기준으로 판단합니다. 훅과 설정 파일 자체를 수정할 수 있는 프로세스까지 격리하려면 운영체제 수준의 샌드박스가 필요합니다.
 

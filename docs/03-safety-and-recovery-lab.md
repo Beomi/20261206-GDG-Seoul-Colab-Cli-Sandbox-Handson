@@ -149,7 +149,7 @@ Colab + Google Drive 조합은 훌륭한 안전망이지만, **만능은 아닙�
 따라서 실전에서는 다음 **3원칙**을 권장합니다.
 
 1. **가능하면 무료 Google 서브 계정(Agent 전용 계정) 분리**: 본계정의 소중한 Drive 파일과 아예 계정 단위로 격리하는 것이 가장 확실한 방어선입니다.
-2. **프롬프트 + 코드 레벨 경로 가드레일 병행**: `SKILL.md`로 부탁하는 데서 멈추지 않고, Step 4처럼 Python Tool Wrapper에서 `/content/sandbox`와 `/content/drive/MyDrive/colab-agent-house` 바깥 경로 접근을 **코드로 차단**합니다.
+2. **프롬프트 + `PreToolUse` 훅 가드레일 병행**: `SKILL.md`로 부탁하는 데서 멈추지 않고, [Step 2](02-agent-skill-integration.md)에서 설정한 `PreToolUse` 훅(`hooks/colab_sandbox_guard.py`)으로 `/content/sandbox`와 `/content/drive/MyDrive/colab-agent-house` 바깥 경로 접근을 **코드로 차단**합니다.
 3. **VM 디스크에 장기 비밀키 저장 금지**: OAuth 토큰이나 프로덕션 API 키를 `/content/sandbox`나 Drive 파일에 평문으로 올려두지 않습니다.
 
-이제 [Step 4: 직접 만드는 미니 Python Agent](04-mini-python-agent.md)에서 코드로 경로 가드레일을 구현해 봅시다!
+이제 [Step 4: GPU로 확장 — Colab L4로 Remotion 영상 렌더](04-gpu-remotion-render.md)에서 같은 흐름을 GPU 세션으로 확장해 봅시다! (Pro/Pro+ 시연·선택)

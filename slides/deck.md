@@ -238,7 +238,7 @@ Colab VM                                   Google Drive              내 기기
 | LOCAL PC (macOS / Linux / WSL2)  ·  CLOUD PC (서비스 회사 서버)     |
 |  [Personal CLI Agent: Claude Code · Codex · agy]  (LOCAL PC)      |
 |  [Personal Agent 앱: 피클 · Muse · Dots]          (CLOUD PC)      |
-|  [직접 만든 Mini Python Agent]                    (LOCAL PC)      |
+|  [Self-hosted Agent: Hermes · Pi]                 (LOCAL PC)      |
 |           |                                                       |
 |           +-----> colab CLI (HTTPS / WebSocket)                   |
 +-------------------------------------------------------------------+
@@ -294,7 +294,7 @@ Colab VM                                   Google Drive              내 기기
 | 10–25분 | **Step 1** | `google-colab-cli` 설치, 무료 세션 생성, Drive 마운트 & 트러블슈팅 |
 | 25–40분 | **Step 2** | 범용 터미널 Agent에 `SKILL.md` 입히고 실전 작업 시키기 |
 | 40–55분 | **Step 3** | 안전성 & 복구 체감: VM 리셋 + Drive 휴지통/버전 관리 복원 |
-| 55–70분 | **Step 4** | 경로 가드레일이 내장된 미니 Python Agent 만들기 |
+| 55–70분 | **Step 4** | GPU로 확장: Colab L4로 Remotion 영상 렌더 (Pro/Pro+ 시연) |
 | 70–75분 | 마무리 | 보안 경계 3원칙 정리 & Q&A |
 
 ---
@@ -372,7 +372,7 @@ bash scripts/check_env.sh --check-auth
 
 ---
 
-# 1-B Local PC 설치 ②: Agent 스킬·훅 & 미니 Agent 의존성
+# 1-B Local PC 설치 ②: Agent 스킬 · PreToolUse 훅
 
 ```bash
 # Claude Code
@@ -383,16 +383,11 @@ cp hooks/claude-settings.json .claude/settings.json
 mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/
 cp hooks/agy-hooks.json .agents/hooks.json
 
-# 훅 · 미니 Agent 단위 테스트 (표준 라이브러리)
+# 훅 단위 테스트 (표준 라이브러리)
 python3 -m unittest discover -s hooks -v
-python3 -m unittest discover -s mini-agent/tests -v
-
-# 선택: Gemini 연동용 의존성 + API 키
-cd mini-agent && uv sync && cp .env.example .env && cd ..
 ```
 
 - 기존 `.claude/settings.json` / `.agents/hooks.json`이 있으면 덮어쓰지 말고 `PreToolUse` 항목만 병합
-- API 키가 없어도 `--demo-script`로 Step 4 완주 가능
 
 ---
 
@@ -567,7 +562,7 @@ PY
 
 ### 실전 안전 운영 3원칙
 1. **계정 분리**: 가능하면 **무료 Google 서브 계정**을 Agent 전용 계정으로 사용하세요.
-2. **프롬프트 + 코드 가드레일 병행**: `SKILL.md`(부탁) + Python Tool Wrapper(강제 차단).
+2. **프롬프트 + 훅 가드레일 병행**: `SKILL.md`(부탁) + PreToolUse 훅(강제 차단).
 3. **비밀키 격리**: 프로덕션 API 키나 장기 OAuth 토큰을 VM 디스크에 평문 저장하지 마세요.
 
 <!--
@@ -576,43 +571,52 @@ PY
 
 ---
 
-# Step 4: 직접 만드는 미니 Python Agent
+<!-- _class: lead-cover -->
 
-`mini-agent/`는 Gemini API 키 없이도 `--demo-script` 모드로 모든 도구와 가드레일을 실행할 수 있습니다.
-
-```bash
-# 1. 단위 테스트 (표준 라이브러리 unittest)
-python3 -m unittest discover -s mini-agent/tests -v
-
-# 2. 드라이런 데모 (로컬에서 가드레일 동작 확인)
-python3 mini-agent/agent.py --demo-script --dry-run
-
-# 3. 실제 무료 Colab 세션(agent-house)에 연결해 데모 실행
-python3 mini-agent/agent.py --demo-script --session agent-house
-```
-
-- Gemini API 키를 `.env`에 넣으면 `uv run python agent.py --session agent-house`로 자연어 대화형 Agent까지 바로 실행!
+# Step 4: GPU로 확장
+### Colab L4로 Remotion 영상 렌더 (Pro/Pro+, 시연·선택)
 
 ---
 
-# Step 4: 프롬프트("부탁") vs 코드 가드레일("강제")
+# Agent에게 영상 렌더를 맡기면? 같은 장면, GPU 세션으로
 
-`mini-agent/colab_tools.py`의 `validate_remote_path()`는 실행 전에 허용 경계를 코드로 검사합니다.
+| 환경 | 사양 | 비고 |
+| --- | --- | --- |
+| Cloud PC (Agent 앱 서버) | 2코어 · 1.45GB | WebGL 렌더에는 턱없이 부족 |
+| 무료 Colab CPU | CPU 런타임 | `--gl=swangle` 소프트웨어 렌더 |
+| Colab L4 | L4 GPU | `--gl=angle-egl` 하드웨어 렌더 |
 
-```python
-normalized = posixpath.normpath(path)
-for root in normalized_roots:
-    if normalized == root or normalized.startswith(root + "/"):
-        matched_root = root
-        break
-if matched_root is None:
-    raise SandboxSecurityError(f"허용된 작업실 밖의 경로입니다: {normalized!r}")
+| 플랜 | GPU |
+| --- | --- |
+| 무료 | T4 (가용할 때만) |
+| Pro / Pro+ / Pay As You Go | L4 · A100 (컴퓨트 유닛 소모, 배정 보장 없음) |
+
+- **GPU가 빛나는 곳**: WebGL · three.js · 3D, blur/shadow/gradient 같은 무거운 CSS 효과
+- 단순 2D 텍스트 애니메이션은 이득이 적을 수 있음 (`npx remotion gpu`로 GPU 사용 확인)
+
+---
+
+# L4로 Remotion 렌더: 명령 3줄 + 채팅 한 줄
+
+```bash
+colab new -s render-l4 --gpu L4
+colab drivemount -s render-l4
+colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py
 ```
 
-- `/etc/passwd` → ❌ **차단 (`SandboxSecurityError`)**
-- `/content/sandbox/../etc/shadow` → ❌ **`normpath` 후 차단**
-- `/content/sandbox-evil/a.txt` → ❌ **접두사 우회 차단 (`root + "/"`)**
-- `/content/drive/MyDrive/secret.pdf` → ❌ **전용 폴더 외 개인 Drive 차단**
+**Cloud Agent(피클 · Dots · Muse)는 채팅 한 줄:**
+
+> `colab new -s render-l4 --gpu L4` 로 GPU 세션 만들고 drivemount도 해줘(승인 URL은 나한테 보내줘). 그다음 `colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py` 실행해서 CPU/GPU 렌더 시간을 비교해줘. 결과 mp4는 Drive renders 폴더에 넣어줘.
+
+```text
+=== Remotion render benchmark ===
+composition=Scene frames=0-299
+   cpu-swangle:   ...s
+ gpu-angle-egl:   ...s
+       speedup:   ...x
+```
+
+- 끝나면 반드시 `colab stop -s render-l4` (컴퓨트 유닛 소모 중단)
 
 ---
 
@@ -632,7 +636,7 @@ if matched_root is None:
 # 감사합니다! Q&A
 
 ### 오늘 함께 만든 안전 공식
-**격리된 무료 Colab VM + 백업되는 Google Drive + 코드 경로 가드레일**
+**격리된 무료 Colab VM + 백업되는 Google Drive + PreToolUse 훅 가드레일**
 
 - **레포지토리**: `README.md` 및 `docs/01~04` 단계별 가이드 참고
 - **공식 CLI 문서**: `https://github.com/googlecolab/google-colab-cli`

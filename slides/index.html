@@ -346,6 +346,16 @@ const SOURCES = {
     url: 'https://support.google.com/drive/answer/2409045',
     detail: 'drivefs unlink 시 휴지통 이동(30일 복구) 및 비-Docs 파일 이전 버전 최대 30일/100개 리비전 보관'
   },
+  COLABGPU: {
+    title: 'Colab CLI 세션 관리 문서 (colab new --gpu)',
+    url: 'https://github.com/googlecolab/google-colab-cli/blob/main/docs/01_session_management.md',
+    detail: 'colab new -s <이름> --gpu T4/L4/A100 등 가속기 세션 생성. 유료 플랜(Pro·Pro+·종량제)에서 L4·A100 사용, compute unit 차감, 할당은 보장되지 않음'
+  },
+  REMOTIONGPU: {
+    title: 'Remotion: Using the GPU in the cloud / GPU 가이드',
+    url: 'https://www.remotion.dev/docs/miscellaneous/cloud-gpu',
+    detail: 'Linux GPU 인스턴스에서 --gl=angle-egl + Chrome for Testing 사용 권장. GPU 효과는 WebGL·3D·블러/그림자 등 그래픽 집약 장면에서 크고, npx remotion gpu로 사용 여부 확인'
+  },
   PICKLE: {
     title: '피클(Pickle) Agent 앱 실측 화면 (2026-12-05)',
     detail: 'Agent 앱 내장 실행 환경: Intel Xeon Platinum 8488C 2코어, RAM 약 1.45GB(여유 약 540MB), GPU 없음 — 앱 내 Agent에게 직접 질의한 결과. 2026-12-05 피클 채팅으로 Drive 마운트 · SKILL.md 주입 · 삭제/복구 실습 실측 (개인정보가 담긴 OAuth URL 부분은 잘라냄)'
@@ -371,8 +381,8 @@ const SOURCES = {
     detail: 'claude --remote-control 또는 /remote-control로 로컬 세션을 Claude 앱(iOS/Android)·claude.ai/code에서 이어서 조종'
   },
   REPO: {
-    title: '실습 레포지토리 파일 (docs/, skills/, scripts/, mini-agent/)',
-    detail: 'skills/colab-agent-house/SKILL.md, scripts/mount_drive_retry.py, mini-agent/colab_tools.py, mini-agent/agent.py'
+    title: '실습 레포지토리 파일 (docs/, skills/, scripts/, hooks/)',
+    detail: 'skills/colab-agent-house/SKILL.md, scripts/mount_drive_retry.py, scripts/remotion_gpu_render.py, hooks/colab_sandbox_guard.py'
   }
 };
 
@@ -381,7 +391,7 @@ const CHAPTERS = [
   { name: '무료 집 짓기', start: 7, accent: G.blue, fill: G.lightBlue },
   { name: 'SKILL.md', start: 15, accent: G.green, fill: G.lightGreen },
   { name: '안전·복구', start: 19, accent: G.orange, fill: G.lightYellow },
-  { name: '미니 Agent', start: 24, accent: G.red, fill: G.lightRed },
+  { name: 'GPU 렌더', start: 24, accent: G.red, fill: G.lightRed },
   { name: '마무리', start: 27, accent: G.mediumBlue, fill: G.lightBlue }
 ];
 
@@ -727,7 +737,7 @@ const SLIDES = [
     seconds: 120,
     refs: ['CLI', 'DRIVE', 'REPO', 'LOGOS'],
     notes: [
-      '오늘 구축할 전체 구조입니다. 왼쪽 지휘소는 내 컴퓨터(LOCAL PC)의 터미널 Agent·Mini Python Agent일 수도 있고, 피클·Muse·Dots처럼 서비스 회사의 클라우드 컴퓨터(CLOUD PC)에서 도는 Personal Agent 앱일 수도 있습니다.',
+      '오늘 구축할 전체 구조입니다. 왼쪽 지휘소는 내 컴퓨터(LOCAL PC)의 터미널 Agent나 Hermes·Pi 같은 self-hosted Agent일 수도 있고, 피클·Muse·Dots처럼 서비스 회사의 클라우드 컴퓨터(CLOUD PC)에서 도는 Personal Agent 앱일 수도 있습니다.',
       'Agent는 로컬 파일을 건드리지 않고 google-colab-cli를 통해 원격 Colab VM에 명령을 보냅니다. 임시 실험은 /content/sandbox, 영구 파일은 /content/drive/MyDrive/colab-agent-house에 저장되어 Google Drive 휴지통과 버전 관리의 보호를 받습니다.'
     ],
     render: () => `
@@ -759,8 +769,8 @@ const SLIDES = [
           <text x="332" y="318" font-size="17" font-weight="800" text-anchor="middle">Dots</text>
 
           <rect x="65" y="348" width="350" height="94" rx="8" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2.2"/>
-          <text x="240" y="386" font-size="23" font-weight="800" text-anchor="middle">Mini Python Agent</text>
-          <text x="240" y="420" font-size="17" class="mono" text-anchor="middle">mini-agent/agent.py + Guardrail</text>
+          <text x="240" y="386" font-size="23" font-weight="800" text-anchor="middle">Self-hosted Agent</text>
+          <text x="240" y="420" font-size="17" text-anchor="middle">LOCAL PC · Hermes · Pi</text>
 
           <!-- Arrow Local -> Colab -->
           <path d="M450 240 L602 240" fill="none" stroke="${G.blue}" stroke-width="3" marker-end="url(#arr-blue)"/>
@@ -799,7 +809,7 @@ const SLIDES = [
         </svg>
       </div>
       <div class="callout reveal" style="--d:220">
-        <b>75분 로드맵:</b> Step 1 무료 집 짓기(15분) → Step 2 <code>SKILL.md</code> 연결(15분) → Step 3 사고·복구 체감(15분) → Step 4 미니 Python Agent(15분)
+        <b>75분 로드맵:</b> Step 1 무료 집 짓기(15분) → Step 2 <code>SKILL.md</code> 연결(15분) → Step 3 사고·복구 체감(15분) → Step 4 GPU로 Remotion 렌더(15분 · Pro/Pro+ 시연)
       </div>`
   },
   {
@@ -1051,12 +1061,12 @@ bash scripts/check_env.sh --check-auth</pre>
     id: 'install-agent',
     layout: 'standard',
     section: '01-B · Local PC 집 짓기',
-    title: '1-B Local PC 설치 ②: Agent 스킬·훅 & 미니 Agent 의존성',
+    title: '1-B Local PC 설치 ②: Agent 스킬 · PreToolUse 훅',
     seconds: 150,
     refs: ['REPO', 'SKILL'],
     notes: [
-      'Step 2와 Step 4에서 쓸 파일도 지금 한 번에 깔아 두겠습니다. 쓰는 Agent에 맞춰 왼쪽 블록 중 하나만 실행하면 됩니다. 이미 .claude/settings.json이나 .agents/hooks.json이 있다면 덮어쓰지 말고 PreToolUse 항목만 병합하세요.',
-      '훅과 미니 Agent는 표준 라이브러리 unittest로 바로 검증됩니다. Gemini API 키는 선택 사항이라, 키가 없어도 --demo-script 모드로 Step 4를 완주할 수 있습니다.'
+      'Step 2에서 쓸 스킬과 훅도 지금 한 번에 깔아 두겠습니다. 쓰는 Agent에 맞춰 왼쪽 블록 중 하나만 실행하면 됩니다. 이미 .claude/settings.json이나 .agents/hooks.json이 있다면 덮어쓰지 말고 PreToolUse 항목만 병합하세요.',
+      '훅은 표준 라이브러리 unittest로 바로 검증됩니다. 이 훅이 프로젝트 밖 쓰기와 로컬 컴퓨팅을 실행 직전에 코드로 막아 주는 "강제" 장치입니다.'
     ],
     render: () => `
       <div class="two-col even reveal" style="--d:80">
@@ -1073,20 +1083,26 @@ cp hooks/agy-hooks.json .agents/hooks.json
 <span class="cm"># 훅 정책 단위 테스트 (표준 라이브러리)</span>
 python3 -m unittest discover -s hooks -v</pre>
         </div>
-        <div class="code-box compact" style="justify-content:flex-start">
-          <div class="code-label"><i></i><i></i><i></i><span>INSTALL ③ · MINI PYTHON AGENT</span></div>
-          <pre><span class="cm"># 가드레일 테스트 (의존성 설치 없이 실행)</span>
-python3 -m unittest discover -s mini-agent/tests -v
-
-<span class="cm"># 선택: Gemini 연동용 의존성 + API 키</span>
-cd mini-agent
-uv sync                 <span class="cm"># google-genai, python-dotenv</span>
-cp .env.example .env    <span class="cm"># GEMINI_API_KEY 입력</span>
-cd ..</pre>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="card t-green" style="padding:20px 24px">
+            <div class="card-tag">SKILL.md · 부탁</div>
+            <h3 style="font-size:24px;margin-bottom:8px">집 규칙을 Agent에게 학습</h3>
+            <p style="font-size:19px">무거운 작업은 <code>colab exec</code>, 작업 범위는 <code>/content/sandbox</code>와 <code>colab-agent-house</code>만</p>
+          </div>
+          <div class="card t-yellow" style="padding:20px 24px">
+            <div class="card-tag">PreToolUse 훅 · 강제</div>
+            <h3 style="font-size:24px;margin-bottom:8px">실행 직전에 코드로 차단</h3>
+            <p style="font-size:19px">프로젝트 밖 경로 · <code>/tmp</code> 쓰기, 로컬 <code>python</code>/<code>pip</code>/<code>pytest</code> 실행을 막고 <code>colab exec</code>로 안내</p>
+          </div>
+          <div class="card t-blue" style="padding:20px 24px">
+            <div class="card-tag">EXPECTED</div>
+            <h3 style="font-size:24px;margin-bottom:8px">unittest 마지막 줄 OK</h3>
+            <p style="font-size:19px">터미널 Agent가 없다면 복사는 건너뛰고 테스트만 실행해도 됩니다.</p>
+          </div>
         </div>
       </div>
       <div class="callout green reveal" style="--d:200;margin-top:22px;font-size:21px">
-        <b>설치 끝!</b> 기존 <code>.claude/settings.json</code> · <code>.agents/hooks.json</code>이 있으면 덮어쓰지 말고 <code>PreToolUse</code> 항목만 병합 · API 키가 없어도 <code>--demo-script</code>로 Step 4 완주 가능
+        <b>설치 끝!</b> 기존 <code>.claude/settings.json</code> · <code>.agents/hooks.json</code>이 있으면 덮어쓰지 말고 <code>PreToolUse</code> 항목만 병합하세요.
       </div>`
   },
   {
@@ -1471,7 +1487,7 @@ PY</pre>
     refs: ['DRIVE', 'REPO'],
     notes: [
       '장점만 과장하지 않고 실제 파일시스템 구조상 주의해야 할 한계를 정직하게 짚고 갑니다.',
-      'Drive가 /content/drive 아래에 마운트되어 있기 때문에, 제한 없는 Agent가 진짜 rm -rf /을 치면 개인 Drive 파일까지 순회하며 휴지통으로 보낼 수 있습니다. 따라서 무료 서브 계정 분리 + 코드 가드레일 + 비밀키 격리 3원칙이 핵심입니다.'
+      'Drive가 /content/drive 아래에 마운트되어 있기 때문에, 제한 없는 Agent가 진짜 rm -rf /을 치면 개인 Drive 파일까지 순회하며 휴지통으로 보낼 수 있습니다. 따라서 무료 서브 계정 분리 + PreToolUse 훅 가드레일 + 비밀키 격리 3원칙이 핵심입니다.'
     ],
     render: () => `
       <div class="callout red reveal" style="--d:60">
@@ -1486,7 +1502,7 @@ PY</pre>
         <div class="card t-green">
           <div class="card-tag">PRINCIPLE 02 · 코드 강제</div>
           <h3>프롬프트 + 코드 가드레일</h3>
-          <p><code>SKILL.md</code>는 Agent에게 하는 "부탁"입니다. Step 4처럼 Python Tool Wrapper에서 허용 경로 외 접근을 <b>코드로 차단</b>합니다.</p>
+          <p><code>SKILL.md</code>는 Agent에게 하는 "부탁"입니다. Step 2의 <b>PreToolUse 훅</b>으로 프로젝트 밖 쓰기 · 로컬 컴퓨팅을 <b>코드로 차단</b>합니다.</p>
         </div>
         <div class="card t-yellow">
           <div class="card-tag">PRINCIPLE 03 · 비밀키 보호</div>
@@ -1499,107 +1515,104 @@ PY</pre>
     id: 'chapter-4',
     layout: 'chapter',
     section: 'CHAPTER 04',
-    title: '4. 직접 만드는\n미니 Python Agent',
-    subtitle: 'colab exec Tool Wrapper + 코드 경로 가드레일 + Gemini Function Calling',
+    title: '4. GPU로 확장:\nRemotion 영상 렌더',
+    subtitle: 'Colab Pro · Pro+의 L4 GPU로 WebGL 그래픽을 빠르게 — 같은 집 규칙, 세션만 GPU로',
     chapterIdx: 4,
     seconds: 30,
-    refs: ['REPO'],
+    refs: ['COLABGPU', 'REMOTIONGPU'],
     notes: [
-      '마지막 실습 단계입니다. 이제 프롬프트에만 의존하지 않고, 경로 가드레일이 코드로 내장된 나만의 미니 Python Agent를 직접 실행해 봅니다.'
+      '마지막 파트는 시연입니다. 같은 구조에서 세션만 GPU로 바꾸면, Agent 컴퓨터로는 엄두도 못 낼 영상 렌더까지 맡길 수 있다는 걸 보여 드립니다.'
     ]
   },
   {
-    id: 'mini-agent-arch',
+    id: 'gpu-why',
     layout: 'standard',
-    section: '04 · 미니 Python Agent',
-    title: '미니 Python Agent 구조 & API 키 없이 바로 실행하기',
+    section: '04 · GPU 렌더',
+    title: 'Agent에게 영상 렌더를 맡기면? 같은 장면, GPU 세션으로',
     seconds: 240,
-    refs: ['REPO', 'CLI'],
+    refs: ['COLABGPU', 'REMOTIONGPU', 'PICKLE'],
     notes: [
-      'mini-agent/colab_tools.py는 표준 라이브러리만으로 동작합니다. 모든 파일 도구는 실행 전 validate_remote_path() 검문소를 통과해야만 colab exec로 전달됩니다.',
-      'Gemini API 키가 없어도 --demo-script --dry-run 또는 실제 세션 --demo-script --session agent-house로 5단계 도구 호출과 차단 동작을 바로 체험할 수 있습니다.'
+      'Remotion은 React로 영상을 만드는 도구인데, 프레임마다 브라우저로 화면을 그려서 렌더합니다. three.js 같은 WebGL 장면은 그래픽 연산이 무거워서 CPU만으로는 오래 걸립니다.',
+      '2코어 1.45GB인 Agent 앱 컴퓨터로는 사실상 불가능하고, 무료 Colab CPU는 가능하지만 느립니다. Pro나 Pro+ 구독이 있다면 colab new에 --gpu L4 한 단어만 붙이면 됩니다. 단, GPU 할당은 보장되지 않고 compute unit이 차감됩니다. 또 단순 2D 텍스트 애니메이션은 GPU 효과가 작을 수 있습니다.'
     ],
     render: () => `
-      <div class="reveal" style="--d:80">
-        <svg class="system-diagram" viewBox="0 0 1700 295" role="img" aria-label="미니 Python Agent 도구 파이프라인">
-          ${SVG_DEFS}
-          <rect x="40" y="72" width="290" height="146" rx="8" fill="${G.white}" stroke="${G.black}" stroke-width="2"/>
-          <text x="185" y="132" font-size="24" font-weight="800" text-anchor="middle">사용자 프롬프트</text>
-          <text x="185" y="170" font-size="18" class="mono" text-anchor="middle">또는 --demo-script</text>
-
-          <path d="M330 145 L418 145" fill="none" stroke="${G.black}" stroke-width="2.5" marker-end="url(#arr-ink)"/>
-
-          <rect x="430" y="72" width="320" height="146" rx="8" fill="${G.lightBlue}" stroke="${G.blue}" stroke-width="2"/>
-          <text x="590" y="128" font-size="24" font-weight="800" text-anchor="middle">Gemini Agent</text>
-          <text x="590" y="164" font-size="18" class="mono" text-anchor="middle">list / read / write</text>
-          <text x="590" y="192" font-size="18" class="mono" text-anchor="middle">delete / run_python</text>
-
-          <path d="M750 145 L838 145" fill="none" stroke="${G.orange}" stroke-width="2.5" marker-end="url(#arr-orange)"/>
-
-          <rect x="850" y="54" width="380" height="182" rx="10" fill="${G.lightYellow}" stroke="${G.orange}" stroke-width="2.6"/>
-          <text x="1040" y="106" font-size="22" font-weight="800" class="mono" text-anchor="middle">validate_remote_path()</text>
-          <text x="1040" y="146" font-size="19" text-anchor="middle">✓ 허용 루트만 통과</text>
-          <text x="1040" y="180" font-size="19" text-anchor="middle" fill="${G.red}">✕ 탈출·우회 즉시 차단</text>
-          <text x="1040" y="212" font-size="17" class="mono" text-anchor="middle">SandboxSecurityError</text>
-
-          <path d="M1230 145 L1318 145" fill="none" stroke="${G.green}" stroke-width="2.5" marker-end="url(#arr-green)"/>
-
-          <rect x="1330" y="72" width="330" height="146" rx="8" fill="${G.lightGreen}" stroke="${G.green}" stroke-width="2.2"/>
-          <text x="1495" y="130" font-size="23" font-weight="800" class="mono" text-anchor="middle">colab exec</text>
-          <text x="1495" y="166" font-size="19" class="mono" text-anchor="middle">-s agent-house</text>
-          <text x="1495" y="196" font-size="17" text-anchor="middle">JSON 직렬화 (인젝션 방지)</text>
-        </svg>
+      <div class="cards reveal" style="--d:80">
+        <div class="card t-red" style="padding:22px 26px">
+          <div class="card-tag">CLOUD PC · Agent 앱 컴퓨터</div>
+          <h3 style="font-size:26px;margin-bottom:8px">2코어 · 1.45GB · GPU ✕</h3>
+          <p style="font-size:19px">Chrome + Node + 영상 인코딩을 올릴 여유가 없음 → <b>렌더 불가</b></p>
+        </div>
+        <div class="card t-yellow" style="padding:22px 26px">
+          <div class="card-tag">무료 COLAB · CPU 세션</div>
+          <h3 style="font-size:26px;margin-bottom:8px">돌아가지만 느리다</h3>
+          <p style="font-size:19px">WebGL을 CPU로 흉내(<code>--gl=swangle</code>) → 3D 장면은 프레임마다 오래 걸림</p>
+        </div>
+        <div class="card t-green" style="padding:22px 26px">
+          <div class="card-tag">COLAB PRO · PRO+ · L4 GPU</div>
+          <h3 style="font-size:26px;margin-bottom:8px"><code>--gpu L4</code> 한 단어</h3>
+          <p style="font-size:19px">하드웨어 WebGL(<code>--gl=angle-egl</code>)로 같은 장면을 빠르게 · Pro+는 백그라운드 최대 24시간</p>
+        </div>
       </div>
-      <div class="code-box compact reveal" style="--d:200">
-        <div class="code-label"><i></i><i></i><i></i><span>STEP 4 · QUICKSTART (API 키 없이 실행 가능)</span></div>
-        <pre><span class="cm"># 1. 단위 테스트 (10개 테스트 · 표준 라이브러리 unittest)</span>
-python3 -m unittest discover -s mini-agent/tests -v
-
-<span class="cm"># 2. 드라이런 데모 / 실제 무료 Colab 세션 데모</span>
-python3 mini-agent/agent.py --demo-script --dry-run
-python3 mini-agent/agent.py --demo-script --session agent-house</pre>
+      <div class="two-col reveal" style="--d:200">
+        <table class="slide-table" style="font-size:20px">
+          <thead><tr><th style="width:24%">플랜</th><th style="width:30%">쓸 수 있는 GPU</th><th>메모</th></tr></thead>
+          <tbody>
+            <tr><td>무료</td><td>T4 (가용 시)</td><td>할당 보장 ✕ · 오늘 실습은 CPU로 충분</td></tr>
+            <tr class="hi"><td>Pro / Pro+</td><td>L4 · A100</td><td>compute unit 차감 · Pro+는 백그라운드 24시간</td></tr>
+            <tr><td>종량제</td><td>L4 · A100</td><td>필요할 때만 unit 구매</td></tr>
+          </tbody>
+        </table>
+        <div class="callout yellow" style="font-size:20px;display:flex;flex-direction:column;justify-content:center;gap:10px">
+          <span><b>GPU가 빛나는 장면:</b> three.js · WebGL · 3D, 블러 · 그림자 · 그라디언트가 많은 화면</span>
+          <span><b>효과가 작은 장면:</b> 단순 2D 텍스트 애니메이션 (Remotion 문서)</span>
+          <span style="font-size:17px;opacity:.8">GPU 사용 확인: <code>npx remotion gpu</code> · 끝나면 <code>colab stop</code>으로 unit 절약</span>
+        </div>
       </div>`
   },
   {
-    id: 'guardrail-code',
+    id: 'gpu-remotion-flow',
     layout: 'standard',
-    section: '04 · 미니 Python Agent',
-    title: '프롬프트("부탁") vs 코드 가드레일("강제")',
+    section: '04 · GPU 렌더',
+    title: 'L4로 Remotion 렌더: 명령 3줄 + 채팅 한 줄',
     seconds: 300,
-    refs: ['REPO'],
+    refs: ['COLABGPU', 'REMOTIONGPU', 'REPO'],
     notes: [
-      'mini-agent/colab_tools.py의 핵심 검문 코드입니다. 절대 경로 강제, posixpath.normpath 정규화, root + "/" 경계 일치, 그리고 루트 디렉터리 자체 삭제 금지의 4중 검사를 수행합니다.',
-      '오른쪽처럼 /etc/passwd, 상위 경로 탈출, 유사 접두사(/content/sandbox-evil), 개인 Drive 루트 접근이 모두 실행 전에 차단됩니다.'
+      '레포의 scripts/remotion_gpu_render.py 하나로 끝납니다. VM 안에서 Node 22와 Chrome 라이브러리를 설치하고, Remotion 공식 three.js 템플릿을 만든 뒤 같은 장면을 CPU 모드와 GPU 모드로 두 번 렌더해 시간을 비교합니다.',
+      'Cloud Agent 사용자는 오른쪽 문장을 채팅으로 보내면 됩니다. 결과 MP4는 Drive renders 폴더로 들어가니 휴대폰 Drive 앱에서 바로 재생해 보세요. 마지막에 colab stop으로 GPU 세션을 꼭 끄세요.'
     ],
     render: () => `
       <div class="two-col reveal" style="--d:80">
-        <div class="code-box compact blue">
-          <div class="code-label"><i></i><i></i><i></i><span>mini-agent/colab_tools.py</span></div>
-          <pre><span class="kw">def</span> validate_remote_path(path, allowed_roots, *, allow_root=True):
-    <span class="kw">if not</span> path.startswith(<span class="cm">"/"</span>):
-        <span class="kw">raise</span> SandboxSecurityError(<span class="cm">"상대 경로 금지"</span>)
+        <div class="code-box compact">
+          <div class="code-label"><i></i><i></i><i></i><span>LOCAL PC · TERMINAL (Pro / Pro+)</span></div>
+          <pre><span class="cm"># 1. L4 GPU 세션 + (선택) Drive 마운트</span>
+colab new -s render-l4 --gpu L4
+colab drivemount -s render-l4
 
-    normalized = posixpath.normpath(path)
-    roots = [posixpath.normpath(r) <span class="kw">for</span> r <span class="kw">in</span> allowed_roots]
+<span class="cm"># 2. three.js 템플릿을 CPU vs GPU로 렌더 &amp; 시간 비교</span>
+<span class="cm">#    CPU: --gl=swangle   GPU: --gl=angle-egl + Chrome for Testing</span>
+colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py
 
-    matched = <span class="kw">any</span>(
-        normalized == r <span class="kw">or</span> normalized.startswith(r + <span class="cm">"/"</span>)
-        <span class="kw">for</span> r <span class="kw">in</span> roots
-    )
-    <span class="kw">if not</span> matched:
-        <span class="kw">raise</span> SandboxSecurityError(<span class="err">"허용 작업실 밖 경로"</span>)
-    <span class="kw">if not</span> allow_root <span class="kw">and</span> normalized <span class="kw">in</span> roots:
-        <span class="kw">raise</span> SandboxSecurityError(<span class="err">"루트 삭제 금지"</span>)
-    <span class="kw">return</span> normalized</pre>
+<span class="cm"># 3. 결과 확인 후 GPU 세션 종료 (compute unit 절약)</span>
+colab stop -s render-l4</pre>
         </div>
-        <div class="check-list">
-          <div class="check-row bad"><code>/etc/passwd</code><span class="badge no">✕ BLOCKED</span></div>
-          <div class="check-row bad"><code>/content/sandbox/../etc/shadow</code><span class="badge no">✕ normpath 차단</span></div>
-          <div class="check-row bad"><code>/content/sandbox-evil/a.txt</code><span class="badge no">✕ 접두사 우회 차단</span></div>
-          <div class="check-row bad"><code>/content/drive/MyDrive/secret.pdf</code><span class="badge no">✕ 개인 Drive 차단</span></div>
-          <div class="check-row bad"><code>delete("/content/drive/.../colab-agent-house")</code><span class="badge no">✕ 루트 삭제 차단</span></div>
-          <div class="check-row ok"><code>/content/drive/MyDrive/colab-agent-house/report.md</code><span class="badge yes">✓ ALLOWED</span></div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="code-box compact blue">
+            <div class="code-label"><i></i><i></i><i></i><span>CLOUD AGENT · 채팅 한 줄 (피클 / Dots / Muse)</span></div>
+            <pre>colab new -s render-l4 --gpu L4 로 GPU 세션을 만들고
+scripts/remotion_gpu_render.py 를 --timeout 0 으로 실행해서
+CPU/GPU 렌더 시간을 비교해줘. mp4는 Drive renders 폴더에.</pre>
+          </div>
+          <div class="code-box compact">
+            <div class="code-label"><i></i><i></i><i></i><span>스크립트 출력 · Scene 300프레임 1280×720</span></div>
+            <pre>=== Remotion render benchmark ===
+   cpu-swangle:   ___ s
+ gpu-angle-egl:   ___ s
+       speedup:   ___ x</pre>
+          </div>
         </div>
+      </div>
+      <div class="callout green reveal" style="--d:200;font-size:20px">
+        <b>같은 집 규칙 그대로:</b> 렌더 파일은 <code>/content/sandbox</code>에서 만들고 결과 MP4만 <code>colab-agent-house/renders</code>로 → 휴대폰 Drive 앱에서 바로 재생
       </div>`
   },
   {
@@ -1623,7 +1636,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
     seconds: 150,
     refs: ['CLI', 'DRIVE', 'REPO'],
     notes: [
-      '오늘 만든 안전 공식은 3가지 숫자로 요약됩니다. $0 무료 CPU 격리 VM, 30일 Google Drive 휴지통·버전 백업, 그리고 100% 코드 레벨 경로 가드레일입니다.',
+      '오늘 만든 안전 공식은 3가지 숫자로 요약됩니다. $0 무료 CPU 격리 VM, 30일 Google Drive 휴지통·버전 백업, 그리고 PreToolUse 훅으로 실행 전에 막는 100% 코드 레벨 가드레일입니다.',
       '맥북의 Claude Code · Codex CLI · Antigravity CLI (agy)에 이 스킬을 한 번만 설치해 두면, 평소엔 무료 CPU로 쓰다가 Pro/Pro+에서 --timeout 0 커널 활성 유지 + Drive 체크포인트로 최대 24시간 원격 오프로드와 GPU/고메모리까지 그대로 확장할 수 있습니다.'
     ],
     render: () => `
@@ -1641,7 +1654,7 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
         <div class="card t-yellow">
           <div class="card-tag">ENFORCEMENT</div>
           <div class="big-num">100%</div>
-          <p><b>코드 경로 가드레일</b><br>허용 루트 밖 접근 실행 전 차단</p>
+          <p><b>PreToolUse 훅 가드레일</b><br>프로젝트 밖 쓰기 · 로컬 컴퓨팅 실행 전 차단</p>
         </div>
       </div>
       <div class="cards cols-4 reveal" style="--d:200">
@@ -1652,8 +1665,8 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
         </div>
         <div class="card" style="padding:20px 22px">
           <div class="card-tag">NEXT 02</div>
-          <h3 style="font-size:22px;margin-bottom:8px">GPU / 고메모리 확장</h3>
-          <p style="font-size:17px"><code>--gpu T4</code>(무료 한도)부터 Pro <code>--high-mem</code> · A100/TPU까지 동일 스킬 사용</p>
+          <h3 style="font-size:22px;margin-bottom:8px">GPU 작업 넓히기</h3>
+          <p style="font-size:17px">Remotion 렌더처럼 <code>--gpu L4</code> · A100으로 학습 · 추론 · 배치도 같은 스킬로</p>
         </div>
         <div class="card" style="padding:20px 22px">
           <div class="card-tag">NEXT 03</div>
@@ -1687,8 +1700,8 @@ python3 mini-agent/agent.py --demo-script --session agent-house</pre>
         <div class="cards cols-2 reveal" style="--d:220">
           <div class="card">
             <div class="card-tag">HANDS-ON REPOSITORY</div>
-            <h3>실습 가이드 · 스킬 · 미니 Agent</h3>
-            <p><code>README.md</code> · <code>docs/01~04</code> · <code>skills/colab-agent-house/SKILL.md</code> · <code>mini-agent/</code></p>
+            <h3>실습 가이드 · 스킬 · 훅 · GPU 스크립트</h3>
+            <p><code>README.md</code> · <code>docs/01~04</code> · <code>skills/colab-agent-house/SKILL.md</code> · <code>hooks/</code> · <code>scripts/remotion_gpu_render.py</code></p>
           </div>
           <div class="card t-blue">
             <div class="card-tag">OFFICIAL DOCS</div>
