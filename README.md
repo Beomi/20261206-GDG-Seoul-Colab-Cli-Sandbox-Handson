@@ -59,7 +59,7 @@
 | --- | --- | --- |
 | 00–10분 | 오프닝 | 왜 로컬 샌드박스 대신 Colab + Drive인가? · [발표용 HTML 슬라이드](slides/index.html) / [학생용 Step-by-Step 가이드](slides/guide.html) / [Marp 초안](slides/deck.md) |
 | 10–25분 | Step 1 | [무료 Colab 집 짓기 & Google Drive 마운트](docs/01-setup-and-colab-house.md) |
-| 25–40분 | Step 2 | [범용 터미널 Agent에 `SKILL.md` 입히기](docs/02-agent-skill-integration.md) |
+| 25–40분 | Step 2 | [범용 터미널 Agent에 `SKILL.md` 입히기 & `PreToolUse` 훅 설정](docs/02-agent-skill-integration.md) |
 | 40–55분 | Step 3 | [안전성 & 복구 체감 시연 (VM 격리 + Drive 휴지통/버전 복구)](docs/03-safety-and-recovery-lab.md) |
 | 55–70분 | Step 4 | [직접 만드는 미니 Python Agent (경로 가드레일 + Colab CLI Tool)](docs/04-mini-python-agent.md) |
 | 70–75분 | 마무리 | 보안 경계·실전 운영 3원칙 정리 & Q&A |
@@ -101,22 +101,70 @@ colab exec -s agent-house -f scripts/setup_sandbox_files.py
 
 ---
 
-## 레포지토리 구조
+## `PreToolUse` 훅으로 로컬 범위 제한 & Colab 오프로드 강제하기
 
-Codex CLI와 Antigravity CLI (agy)는 프로젝트의 `.agents/skills/`를 공유합니다. Antigravity CLI와 Claude Code에서는 `hooks/`의 설정 템플릿으로 프로젝트 밖 쓰기와 로컬 컴퓨팅을 차단할 수 있습니다. [Step 2 훅 설정 가이드](docs/02-agent-skill-integration.md)
+`SKILL.md`는 프롬프트 기반 약속입니다. 여기에 [`hooks/colab_sandbox_guard.py`](hooks/colab_sandbox_guard.py)를 `PreToolUse` 훅으로 등록하면, 에이전트가 파일 쓰기·셸 명령을 실행하기 **직전**에 아래 정책을 코드로 강제할 수 있습니다.
+
+| Agent가 요청한 작업 | 훅의 결정 |
+| --- | --- |
+| 현재 프로젝트 디렉터리 내부 소스·문서 편집, `git status`/`diff`/`log`, `ls` 등 조회, `colab ...` 명령 | **로컬 허용** |
+| 프로젝트 외부 경로, `..` 탈출, `~`, 외부 심볼릭/하드링크, `/tmp`·`/var/tmp` 임시 파일 생성 | **차단** → 원격 `/content/sandbox` 사용 안내 |
+| `python`/`pytest`/`uv run`/`pip`/`node`/`make` 등 로컬 컴퓨팅·패키지 설치·테스트 실행 | **차단** → `colab exec -s agent-house` 오프로드 안내 |
+
+### Antigravity CLI (`agy`) 설정
+
+> Codex CLI와 Antigravity CLI (`agy`)는 `.agents/skills/`를 공유합니다. 기존 `.agents/hooks.json`이 있다면 덮어쓰지 말고 `colab-sandbox-guard` 항목만 병합하세요.
+
+```bash
+# 스킬 설치
+mkdir -p .agents/skills && cp -R skills/colab-agent-house .agents/skills/
+
+# PreToolUse 훅 활성화
+mkdir -p .agents && cp hooks/agy-hooks.json .agents/hooks.json
+```
+
+### Claude Code 설정
+
+> 기존 `.claude/settings.json`이 있다면 덮어쓰지 말고 `hooks.PreToolUse` 항목만 병합하세요.
+
+```bash
+# 스킬 설치
+mkdir -p .claude/skills && cp -R skills/colab-agent-house .claude/skills/
+
+# PreToolUse 훅 활성화
+mkdir -p .claude && cp hooks/claude-settings.json .claude/settings.json
+```
+
+### 환경변수 및 훅 검증
+
+- `COLAB_GUARD_PROJECT_ROOT`: 프로젝트 루트를 명시적으로 고정하고 싶을 때 지정 (미지정 시 `workspacePaths[0]` → `cwd` → 현재 디렉터리 순으로 판별)
+- `COLAB_GUARD_SESSION`: 차단 시 안내할 Colab 세션명 변경 (기본값: `agent-house`)
+- 훅 단위 테스트 (표준 라이브러리만 사용):
+  ```bash
+  python3 -m unittest discover -s hooks -v
+  ```
+- 훅을 끄려면 복사한 `.agents/hooks.json` 또는 `.claude/settings.json`에서 해당 훅 항목을 제거하세요. 자세한 동작과 예외 규칙은 [Step 2 훅 설정 가이드](docs/02-agent-skill-integration.md)를 참고하세요.
+
+---
+
+## 레포지토리 구조
 
 ```text
 .
-├── README.md                              # 전체 소개, 아키텍처, 타임테이블
+├── README.md                              # 전체 소개, 아키텍처, 타임테이블, 훅 빠른 설정
 ├── docs/
 │   ├── 01-setup-and-colab-house.md        # Step 1: 무료 세션 생성, Drive 마운트, 트러블슈팅
-│   ├── 02-agent-skill-integration.md      # Step 2: 범용 터미널 Agent에 SKILL.md 연결
+│   ├── 02-agent-skill-integration.md      # Step 2: 범용 터미널 Agent에 SKILL.md 연결 & PreToolUse 훅
 │   ├── 03-safety-and-recovery-lab.md      # Step 3: VM 리셋, Drive 휴지통/버전 복구 실습
 │   └── 04-mini-python-agent.md            # Step 4: Python Tool Wrapper & Gemini Agent
 ├── skills/
 │   └── colab-agent-house/
 │       └── SKILL.md                       # Agent용 공통 스킬 지침서
-├── hooks/                                 # PreToolUse 로컬 경로·실행 가드, 설정 템플릿과 테스트
+├── hooks/
+│   ├── colab_sandbox_guard.py             # PreToolUse 가드 훅 (agy / Claude Code 지원)
+│   ├── agy-hooks.json                     # Antigravity CLI (.agents/hooks.json) 템플릿
+│   ├── claude-settings.json               # Claude Code (.claude/settings.json) 템플릿
+│   └── test_colab_sandbox_guard.py        # 훅 정책·프로토콜 단위 테스트 (unittest)
 ├── scripts/
 │   ├── check_env.sh                       # 로컬 환경 점검 스크립트
 │   ├── mount_drive_retry.py               # Colab VM용 Drive 마운트 검증/재시도 스크립트
