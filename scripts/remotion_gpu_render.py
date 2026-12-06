@@ -6,18 +6,23 @@ Run from your local terminal (or let your agent run it):
     colab drivemount -s render-l4
     colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py
 
-Google Drive holds the render code and the outputs. The VM is only the workshop:
+The work folder and the results live in Google Drive. Programs live outside it:
 
-    MyDrive/colab-agent-house/
-    ├── remotion-demo/           # render code (src/, package.json, ...). Edit it here.
-    └── renders/<run-id>/        # cpu-swangle.mp4, gpu-angle-egl.mp4, benchmark.json
+    /content/drive/MyDrive/colab-agent-house/      <- Google Drive
+    ├── remotion-demo/            # work folder: src/, public/, package.json
+    │                             #   remotion runs with this folder as its cwd
+    └── renders/<run-id>/         # cpu-swangle.mp4, gpu-angle-egl.mp4, benchmark.json
 
-    /content/sandbox/remotion-demo/   # working copy on the VM: node_modules, temp MP4s
+    /content/                                       <- VM disk (gone after a reset)
+    ├── package.json, node_modules/   # npm packages (shared by all Drive projects)
+    │   └── .remotion/                # Chrome downloads, passed via --browser-executable
+    └── sandbox/                      # scaffold temp files
 
-Why: node_modules is tens of thousands of small files and does not belong on the
-Drive FUSE mount, and rendering to local disk is faster. Code and results live on
-Drive, so they survive a VM reset, sync to every device, and get Drive trash and
-version history.
+Node resolves packages by walking up parent folders, so code in
+/content/drive/MyDrive/colab-agent-house/remotion-demo finds /content/node_modules.
+node_modules (tens of thousands of small files) never touches Drive, while the
+source you edit and the MP4s you keep do: they survive a VM reset, sync to every
+device, and get Drive trash and version history.
 
 What it does inside the Colab VM:
   1. Checks that Drive is mounted and that a GPU is attached, and registers the
@@ -29,23 +34,25 @@ What it does inside the Colab VM:
   4. First run only: scaffolds the official Remotion three.js template, adds a
      heavy benchmark composition (HeavyScene: 20,000 lit instanced meshes with
      shadows at 1080p), and saves the code (without node_modules and .git) to Drive.
-  5. Copies the code from Drive to the VM and runs npm install there.
-  6. Renders the same composition twice and times it:
+  5. Installs the project's npm packages into /content/node_modules (outside Drive).
+  6. Renders from the Drive work folder, twice, straight into Drive renders/<run-id>/:
        - CPU: --gl=swangle (software WebGL)
        - GPU: --gl=angle-egl --chrome-mode=chrome-for-testing (hardware WebGL)
      During the GPU render it samples nvidia-smi and warns if the GPU stayed idle.
-  7. Saves both MP4 files and benchmark.json to Drive renders/<run-id>/.
+  7. Writes benchmark.json next to the MP4s.
 
 Measured on Colab L4 (2026-12): HeavyScene 150 frames, CPU 762.1s vs GPU 24.4s.
 The light template "Scene" gains nothing (CPU 30.1s vs GPU 37.6s): GPU pays off
 only when the scene is heavy.
 
 Environment overrides:
+  REMOTION_PROJECT (default: Drive colab-agent-house/remotion-demo)
   REMOTION_COMPOSITION (default "HeavyScene"; "Scene" = light template)
   REMOTION_FRAMES (default "0-149"; "0-29" for a quick check)
   REMOTION_SKIP_CPU=1 (GPU only; the CPU run of HeavyScene takes ~13 minutes)
 """
 
+import glob
 import json
 import os
 import re
@@ -56,21 +63,24 @@ from datetime import datetime, timezone
 
 DRIVE_ROOT = "/content/drive"
 DRIVE_HOUSE = os.path.join(DRIVE_ROOT, "MyDrive", "colab-agent-house")
-DRIVE_PROJECT = os.path.join(DRIVE_HOUSE, "remotion-demo")
+DRIVE_PROJECT = os.environ.get("REMOTION_PROJECT", os.path.join(DRIVE_HOUSE, "remotion-demo"))
 DRIVE_RENDERS = os.path.join(DRIVE_HOUSE, "renders")
 
+# Outside Drive. /content is an ancestor of the Drive work folder, so Node finds
+# /content/node_modules from there.
+DEPS_DIR = "/content"
+DEPS_BIN = os.path.join(DEPS_DIR, "node_modules", ".bin")
 SANDBOX = "/content/sandbox"
-WORK_PROJECT = os.path.join(SANDBOX, "remotion-demo")
 SCAFFOLD_DIR = os.path.join(SANDBOX, "scaffold")
 
 COMPOSITION = os.environ.get("REMOTION_COMPOSITION", "HeavyScene")
 FRAMES = os.environ.get("REMOTION_FRAMES", "0-149")
+SKIP_CPU = os.environ.get("REMOTION_SKIP_CPU") == "1"
 
 NVIDIA_EGL_LIB = "/usr/lib64-nvidia/libEGL_nvidia.so.0"
 NVIDIA_EGL_JSON = "/usr/share/glvnd/egl_vendor.d/10_nvidia.json"
-SKIP_CPU = os.environ.get("REMOTION_SKIP_CPU") == "1"
 
-# Never copied between Drive and the VM: generated, huge, or VM-only.
+# Never copied into Drive: installed programs and VM-only files.
 # (Do not ignore *.mp4: the template's public/ folder holds a video asset.)
 CODE_IGNORE = shutil.ignore_patterns("node_modules", ".git", "*.log")
 
@@ -148,10 +158,11 @@ def add_heavy_scene(project):
 def ensure_code_on_drive():
     """First run: scaffold the template on the VM, then save only its code to Drive."""
     if os.path.exists(os.path.join(DRIVE_PROJECT, "package.json")):
-        if not os.path.exists(os.path.join(DRIVE_PROJECT, "src", "HeavyScene.tsx")):
+        if (DRIVE_PROJECT.endswith("remotion-demo")
+                and not os.path.exists(os.path.join(DRIVE_PROJECT, "src", "HeavyScene.tsx"))):
             add_heavy_scene(DRIVE_PROJECT)
             print(f"[drive] Added HeavyScene to {DRIVE_PROJECT}", flush=True)
-        print(f"[drive] Using render code from {DRIVE_PROJECT}", flush=True)
+        print(f"[drive] Work folder: {DRIVE_PROJECT}", flush=True)
         return
     shutil.rmtree(SCAFFOLD_DIR, ignore_errors=True)
     os.makedirs(SCAFFOLD_DIR)
@@ -163,20 +174,56 @@ def ensure_code_on_drive():
     print(f"[drive] Saved render code to {DRIVE_PROJECT}", flush=True)
 
 
-def sync_code_to_workshop():
-    """Drive code -> VM working copy. node_modules stays on the VM between runs."""
-    os.makedirs(WORK_PROJECT, exist_ok=True)
-    for name in os.listdir(WORK_PROJECT):
-        if name == "node_modules":
-            continue
-        path = os.path.join(WORK_PROJECT, name)
-        if os.path.isdir(path):
-            shutil.rmtree(path)
-        else:
-            os.remove(path)
-    shutil.copytree(DRIVE_PROJECT, WORK_PROJECT, ignore=CODE_IGNORE, dirs_exist_ok=True)
-    print(f"[sync] {DRIVE_PROJECT} -> {WORK_PROJECT}", flush=True)
-    sh("npm install --no-audit --no-fund", cwd=WORK_PROJECT)
+def install_deps_outside_drive():
+    """Add the Drive project's dependencies to /content/package.json and npm install there.
+
+    Dependencies are merged, not replaced: several Drive projects can share one
+    /content/node_modules without removing each other's packages.
+    """
+    with open(os.path.join(DRIVE_PROJECT, "package.json")) as f:
+        mine = json.load(f)
+    path = os.path.join(DEPS_DIR, "package.json")
+    shared = {"name": "colab-shared-deps", "private": True}
+    if os.path.exists(path):
+        with open(path) as f:
+            shared = json.load(f)
+    before = json.dumps(shared, sort_keys=True)
+    for key in ("dependencies", "devDependencies"):
+        shared.setdefault(key, {}).update(mine.get(key, {}))
+    if json.dumps(shared, sort_keys=True) != before or not os.path.exists(f"{DEPS_BIN}/remotion"):
+        with open(path, "w") as f:
+            json.dump(shared, f, indent=2)
+        sh("npm install --no-audit --no-fund", cwd=DEPS_DIR)
+    print(f"[deps] {DEPS_DIR}/node_modules ready (outside Drive)", flush=True)
+    stray = os.path.join(DRIVE_PROJECT, "node_modules")
+    if os.path.isdir(stray):
+        shutil.rmtree(stray)
+        print(f"[deps] Removed stray {stray}", flush=True)
+
+
+BROWSERS = {
+    # chrome mode -> executable inside /content/node_modules/.remotion
+    "headless-shell": "chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell",
+    "chrome-for-testing": "chrome-for-testing/*/linux64/chrome-linux64/chrome",
+}
+
+
+def ensure_browser(mode):
+    """Download Remotion's browser into /content (outside Drive) and return its path.
+
+    By default Remotion downloads it into <work folder>/node_modules/.remotion,
+    which would put a 200 MB browser inside Drive, where it crashes on launch.
+    """
+    pattern = os.path.join(DEPS_DIR, "node_modules", ".remotion", BROWSERS[mode])
+    if not glob.glob(pattern):
+        # The CLI's `remotion browser ensure` ignores --chrome-mode, so call the Node API.
+        # Run from /content: Remotion downloads into <nearest package.json>/node_modules/.remotion.
+        sh(f"""node -e "require('@remotion/renderer').ensureBrowser({{chromeMode: process.argv[1]}})" {mode}""",
+           cwd=DEPS_DIR)
+    found = sorted(glob.glob(pattern))
+    if not found:
+        raise SystemExit(f"Browser not found after download: {pattern}")
+    return found[-1]
 
 
 def gpu_mem_mib():
@@ -185,13 +232,17 @@ def gpu_mem_mib():
     return int(out) if out.isdigit() else 0
 
 
-def render(label, extra_flags):
-    out = os.path.join(SANDBOX, "out", f"{label}.mp4")
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    cmd = f"npx remotion render {COMPOSITION} {out} --frames={FRAMES} {extra_flags}"
-    print(f"$ {cmd}", flush=True)
+def render(label, extra_flags, out_dir):
+    out = os.path.join(out_dir, f"{label}.mp4")
+    # cwd = Drive work folder; the remotion binary comes from /content/node_modules.
+    # --bundle-cache=false keeps webpack's cache out of Drive, and
+    # --browser-executable keeps Remotion from downloading Chrome into Drive.
+    mode = "chrome-for-testing" if "chrome-for-testing" in extra_flags else "headless-shell"
+    cmd = (f"{DEPS_BIN}/remotion render {COMPOSITION} {out} --frames={FRAMES} "
+           f"--bundle-cache=false --browser-executable={ensure_browser(mode)} {extra_flags}")
+    print(f"$ (cd {DRIVE_PROJECT}) {cmd}", flush=True)
     start = time.perf_counter()
-    proc = subprocess.Popen(cmd, shell=True, cwd=WORK_PROJECT, text=True,
+    proc = subprocess.Popen(cmd, shell=True, cwd=DRIVE_PROJECT, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     peak = 0
     while proc.poll() is None:  # sample GPU memory while rendering
@@ -225,26 +276,27 @@ def main():
     install_chrome_deps()
 
     ensure_code_on_drive()
-    sync_code_to_workshop()
-
-    results = []
-    if not SKIP_CPU:
-        results.append(render("cpu-swangle", "--gl=swangle"))
-    results.append(render(
-        "gpu-angle-egl",
-        "--gl=angle-egl --chrome-mode=chrome-for-testing --enable-multiprocess-on-linux",
-    ))
+    install_deps_outside_drive()
 
     run_id = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     run_dir = os.path.join(DRIVE_RENDERS, run_id)
     os.makedirs(run_dir)
-    for r in results:
-        shutil.copy2(r["path"], run_dir)
+
+    results = []
+    if not SKIP_CPU:
+        results.append(render("cpu-swangle", "--gl=swangle", run_dir))
+    results.append(render(
+        "gpu-angle-egl",
+        "--gl=angle-egl --chrome-mode=chrome-for-testing --enable-multiprocess-on-linux",
+        run_dir,
+    ))
+
     speedup = None
     if len(results) == 2 and results[1]["seconds"] > 0:
         speedup = round(results[0]["seconds"] / results[1]["seconds"], 2)
     benchmark = {
         "run_id": run_id,
+        "project": DRIVE_PROJECT,
         "composition": COMPOSITION,
         "frames": FRAMES,
         "gpu": gpu.stdout.strip() if gpu.returncode == 0 else None,
@@ -254,7 +306,7 @@ def main():
     with open(os.path.join(run_dir, "benchmark.json"), "w") as f:
         json.dump(benchmark, f, indent=2)
     os.sync()
-    print(f"[drive] Saved renders to {run_dir}", flush=True)
+    print(f"[drive] Renders written to {run_dir}", flush=True)
     print("[drive] Drive uploads in the background: wait a few minutes before deleting anything.")
 
     print("\n=== Remotion render benchmark ===")

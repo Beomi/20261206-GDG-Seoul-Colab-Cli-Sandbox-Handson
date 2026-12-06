@@ -44,11 +44,13 @@ PY
 colab exec -s render-l4 --timeout 0 -f scripts/remotion_gpu_render.py
 ```
 
-### 렌더 코드와 결과는 Google Drive에서 관리합니다
+### 작업 폴더와 결과는 Drive 안, 프로그램은 Drive 밖
+
+Remotion은 **Drive 폴더를 작업 폴더(cwd)로 삼아** 렌더하고, 결과 MP4도 Drive에 바로 씁니다. 설치하는 프로그램(npm 패키지, Chrome)만 Drive 밖 VM 디스크에 둡니다.
 
 ```text
-MyDrive/colab-agent-house/
-├── remotion-demo/              # 렌더 코드 원본 (src/, public/, package.json ...)
+/content/drive/MyDrive/colab-agent-house/       ← Google Drive
+├── remotion-demo/              # 작업 폴더 (src/, public/, package.json ...)
 │   └── src/                    #   ← 장면을 고칠 때는 여기를 수정
 └── renders/
     └── 20261206-051200/        # 실행마다 새 폴더 (UTC 실행 시각)
@@ -56,16 +58,25 @@ MyDrive/colab-agent-house/
         ├── gpu-angle-egl.mp4
         └── benchmark.json      # 렌더 시간 · 배율 · GPU 이름
 
-/content/sandbox/               # VM 작업장 (세션이 끝나면 사라짐)
-├── remotion-demo/              # Drive 코드의 작업 사본 + node_modules
-└── out/                        # 렌더 중인 임시 MP4
+/content/                       ← VM 디스크 (세션이 끝나면 사라짐)
+├── package.json                # 여러 Drive 프로젝트의 의존성을 합친 목록
+└── node_modules/               # npm 패키지
+    └── .remotion/              # Remotion이 쓰는 Chrome (headless-shell, Chrome for Testing)
 ```
+
+Node는 패키지를 찾을 때 상위 폴더로 올라가며 `node_modules`를 찾습니다. `/content`는 `/content/drive/MyDrive/...`의 상위 폴더라서, Drive 작업 폴더의 코드가 `/content/node_modules`의 패키지를 그대로 씁니다.
 
 | 위치 | 담는 것 | 이유 |
 |-|-|-|
 | Drive `remotion-demo/` | 렌더 코드 | VM이 리셋돼도 남고, 휴지통·버전 기록으로 Agent의 잘못된 수정을 되돌릴 수 있습니다. 노트북·휴대폰에서도 바로 열립니다. |
 | Drive `renders/<실행 시각>/` | MP4 · `benchmark.json` | 실행마다 폴더가 따로 생겨 이전 결과를 덮어쓰지 않습니다. 휴대폰 Drive 앱에서 바로 재생됩니다. |
-| VM `/content/sandbox` | `node_modules`, 임시 MP4 | `node_modules`는 작은 파일 수만 개라 Drive FUSE 마운트에 두면 매우 느립니다. 렌더도 로컬 디스크가 빠릅니다. |
+| VM `/content/node_modules` | npm 패키지, Chrome | 작은 파일 수만 개라 Drive FUSE 마운트에 두면 매우 느리고, Chrome은 Drive 안에서 실행하면 바로 죽습니다. 다시 설치하면 되는 것이라 Drive에 남길 이유도 없습니다. |
+
+Drive 밖에 두기 위해 스크립트가 챙기는 것 세 가지:
+
+- `remotion` 실행 파일을 `/content/node_modules/.bin/remotion`으로 직접 부릅니다. `npx`는 Drive 프로젝트 안에서 패키지를 찾다가 새로 내려받으려 합니다.
+- Chrome을 `/content`에 받아 `--browser-executable`로 지정합니다. 지정하지 않으면 Remotion이 `<작업 폴더>/node_modules/.remotion`, 즉 Drive 안에 200MB짜리 Chrome을 받습니다. (CLI의 `remotion browser ensure`는 `--chrome-mode`를 무시해서 Node API `ensureBrowser({chromeMode})`를 씁니다.)
+- `--bundle-cache=false`로 webpack 캐시를 Drive에 쓰지 않습니다.
 
 스크립트가 하는 일:
 
@@ -75,7 +86,7 @@ MyDrive/colab-agent-house/
 4. **처음 한 번만:** 공식 Remotion three.js 템플릿을 만들고(`npx -y create-video@latest --yes --three remotion-demo`), 벤치마크용 `HeavyScene`을 추가한 뒤 `node_modules`와 `.git`을 뺀 코드만 Drive `remotion-demo/`에 저장합니다.
    - `HeavyScene` (기본): 그림자를 드리우는 구슬 2만 개, 1920x1080, 150프레임, 30fps
    - `Scene`: 템플릿 원래 장면 (휴대폰 1대), 1280x720, 300프레임
-5. Drive 코드를 VM `/content/sandbox/remotion-demo`로 복사하고 `npm install`을 실행합니다. `node_modules`는 VM에 남아 있어 같은 세션에서 다시 돌리면 빠릅니다.
+5. Drive 프로젝트의 의존성을 `/content/package.json`에 합치고 `/content`에서 `npm install`을 실행합니다. 같은 세션에서 다시 돌리면 설치를 건너뜁니다.
 6. 같은 장면을 두 번 렌더하며 시간을 잽니다.
    - CPU: `--gl=swangle` (소프트웨어 WebGL)
    - GPU: `--gl=angle-egl --chrome-mode=chrome-for-testing --enable-multiprocess-on-linux`
@@ -126,9 +137,9 @@ Colab VM에는 NVIDIA EGL 드라이버(`/usr/lib64-nvidia/libEGL_nvidia.so.0`)�
 
 ---
 
-### 응용: 이 핸즈온 소개 영상을 L4로 렌더하기
+### 응용: GDG Seoul 로고 리빌을 L4로 렌더하기
 
-같은 방식(코드와 결과는 Drive, 렌더는 L4)으로 만든 30초 모션 그래픽 예제가 [`examples/motion-colab-cli`](../examples/motion-colab-cli/)에 있습니다. 1080p 900프레임을 L4에서 103초에 렌더했습니다.
+같은 방식(작업 폴더와 결과는 Drive, 프로그램은 VM, 렌더는 L4)으로 만든 8초 로고 리빌 예제가 [`examples/logo-reveal`](../examples/logo-reveal/)에 있습니다. 사운드까지 Python으로 합성하고, 1080p 240프레임을 L4에서 28.8초에 렌더했습니다.
 
 ---
 
